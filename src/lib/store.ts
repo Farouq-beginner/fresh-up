@@ -23,14 +23,25 @@ interface AppState {
   getCartCount: () => number;
 }
 
+function generateId(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).substring(2);
+}
+
 function getSessionId(): string {
   if (typeof window === 'undefined') return '';
-  let sessionId = localStorage.getItem('freshup-session-id');
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    localStorage.setItem('freshup-session-id', sessionId);
+  try {
+    let sessionId = localStorage.getItem('freshup-session-id');
+    if (!sessionId) {
+      sessionId = generateId();
+      localStorage.setItem('freshup-session-id', sessionId);
+    }
+    return sessionId;
+  } catch {
+    return generateId();
   }
-  return sessionId;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -58,7 +69,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
     } else {
       set({
-        cart: [...cart, { id: crypto.randomUUID(), productId: product.id, quantity, product }],
+        cart: [...cart, { id: generateId(), productId: product.id, quantity, product }],
       });
     }
   },
@@ -90,7 +101,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 }));
 
-// Initialize sessionId on client
+// Initialize sessionId on client side only
 if (typeof window !== 'undefined') {
   const sessionId = getSessionId();
   useAppStore.setState({ sessionId });
