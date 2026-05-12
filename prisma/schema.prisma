@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  price       Int      // Price in IDR (e.g., 15000 = Rp 15.000)
+  image       String   // Path to product image
+  flavor      String   // Flavor identifier: orange, strawberry, mango
+  color       String   // Primary color for UI theming
+  colorFrom   String   // Gradient start color
+  colorTo     String   // Gradient end color
+  badge       String?  // e.g., "Best Seller", "New", "Popular"
+  stock       Int      @default(100)
+  rating      Float    @default(4.8)
+  reviews     Int      @default(0)
+  volume      String   @default("250ml")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  sessionId String   // Session-based cart (no auth required)
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  sessionId     String
+  customerName  String
+  customerEmail String
+  customerPhone String
+  address       String
+  city          String
+  postalCode    String
+  total         Int         // Total in IDR
+  shipping      Int         @default(0) // Shipping cost
+  status        String      @default("pending") // pending, confirmed, shipped, delivered
+  paymentMethod String      @default("cod")     // cod, transfer
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([sessionId])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Int      // Price at time of purchase
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
