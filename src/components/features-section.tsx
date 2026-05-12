@@ -13,6 +13,7 @@ const features = [
     iconBg: 'bg-orange-100',
     iconColor: 'text-orange-600',
     border: 'border-orange-100',
+    hoverShadow: 'hover:shadow-orange-100/60',
   },
   {
     icon: ShieldCheck,
@@ -23,6 +24,7 @@ const features = [
     iconBg: 'bg-emerald-100',
     iconColor: 'text-emerald-600',
     border: 'border-emerald-100',
+    hoverShadow: 'hover:shadow-emerald-100/60',
   },
   {
     icon: Candy,
@@ -33,6 +35,7 @@ const features = [
     iconBg: 'bg-pink-100',
     iconColor: 'text-pink-600',
     border: 'border-pink-100',
+    hoverShadow: 'hover:shadow-pink-100/60',
   },
   {
     icon: HeartPulse,
@@ -43,6 +46,7 @@ const features = [
     iconBg: 'bg-yellow-100',
     iconColor: 'text-yellow-600',
     border: 'border-yellow-100',
+    hoverShadow: 'hover:shadow-yellow-100/60',
   },
 ];
 
@@ -58,7 +62,7 @@ const itemVariants = {
 
 export default function FeaturesSection() {
   return (
-    <section className="py-20 sm:py-28 bg-white relative overflow-hidden">
+    <section id="features-section" className="py-20 sm:py-28 bg-white relative overflow-hidden">
       {/* Decorative bg */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-green-100/40 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-100/30 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3" />
@@ -104,16 +108,16 @@ export default function FeaturesSection() {
               <motion.div
                 key={feature.title}
                 variants={itemVariants}
-                whileHover={{ y: -8, scale: 1.02 }}
+                whileHover={{ y: -8, scale: 1.03 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl transition-shadow duration-500 border ${feature.border} cursor-pointer`}
+                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer`}
               >
                 <div className="absolute inset-0 rounded-3xl bg-white/0 group-hover:bg-white/40 transition-colors duration-300" />
                 <div className="relative">
                   <motion.div
-                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
                     transition={{ duration: 0.5 }}
-                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-md group-hover:scale-110 transition-all duration-300`}
+                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-md transition-all duration-300`}
                   >
                     <Icon className={`h-7 w-7 ${feature.iconColor}`} />
                   </motion.div>

@@ -10,9 +10,26 @@ export default function Footer() {
     window.open(`https://wa.me/6281234567890?text=${msg}`, '_blank');
   };
 
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const headerOffset = 80;
+      const elementPosition = el.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <footer className="bg-gradient-to-b from-gray-900 to-gray-950 text-gray-300 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <footer className="relative bg-gradient-to-b from-gray-900 to-gray-950 text-gray-300 mt-auto">
+      {/* Top wave */}
+      <div className="absolute -top-1 left-0 right-0">
+        <svg viewBox="0 0 1440 60" className="w-full h-auto fill-gray-900" preserveAspectRatio="none">
+          <path d="M0,30 C360,60 720,0 1080,30 C1260,45 1380,20 1440,30 L1440,60 L0,60 Z" />
+        </svg>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 pt-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
@@ -51,13 +68,25 @@ export default function Footer() {
               Menu
             </h3>
             <ul className="space-y-3">
-              {['Beranda', 'Produk', 'Promo', 'Tentang Kami'].map((item) => (
-                <li key={item}>
-                  <a href="#" className="text-sm hover:text-green-400 transition-colors duration-200 hover:translate-x-1 inline-block">
-                    {item}
-                  </a>
+              {[
+                { label: 'Beranda', section: 'promo-section' },
+                { label: 'Produk', section: 'product-catalog' },
+                { label: 'Promo', section: 'promo-section' },
+              ].map((item) => (
+                <li key={item.label}>
+                  <button
+                    onClick={() => scrollToSection(item.section)}
+                    className="text-sm hover:text-green-400 transition-colors duration-200 hover:translate-x-1 inline-block"
+                  >
+                    {item.label}
+                  </button>
                 </li>
               ))}
+              <li>
+                <a href="#" className="text-sm hover:text-green-400 transition-colors inline-block">
+                  Tentang Kami
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -68,19 +97,28 @@ export default function Footer() {
             </h3>
             <ul className="space-y-3">
               <li>
-                <a href="#" className="text-sm hover:text-green-400 transition-colors inline-block">
+                <button
+                  onClick={() => scrollToSection('product-catalog')}
+                  className="text-sm hover:text-green-400 transition-colors inline-block"
+                >
                   🍊 Orange Fresh
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#" className="text-sm hover:text-green-400 transition-colors inline-block">
+                <button
+                  onClick={() => scrollToSection('product-catalog')}
+                  className="text-sm hover:text-green-400 transition-colors inline-block"
+                >
                   🍓 Strawberry Blast
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#" className="text-sm hover:text-green-400 transition-colors inline-block">
+                <button
+                  onClick={() => scrollToSection('product-catalog')}
+                  className="text-sm hover:text-green-400 transition-colors inline-block"
+                >
                   🥭 Mango Boost
-                </a>
+                </button>
               </li>
             </ul>
           </div>

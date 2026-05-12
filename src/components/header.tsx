@@ -16,10 +16,10 @@ import {
 import { useAppStore } from '@/lib/store';
 
 const navLinks = [
-  { label: 'Beranda', icon: Home, action: 'hero' as const },
-  { label: 'Produk', icon: ShoppingBagIcon, action: 'products' as const },
-  { label: 'Promo', icon: Tag, action: 'promo' as const },
-  { label: 'Pesanan', icon: ClipboardList, action: 'orders' as const },
+  { label: 'Beranda', icon: Home, section: 'promo-section' },
+  { label: 'Produk', icon: ShoppingBagIcon, section: 'product-catalog' },
+  { label: 'Promo', icon: Tag, section: 'promo-section' },
+  { label: 'Pesanan', icon: ClipboardList, section: '' },
 ];
 
 export default function Header() {
@@ -28,6 +28,7 @@ export default function Header() {
   const view = useAppStore((s) => s.view);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('promo-section');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -35,37 +36,56 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleNavClick = (action: string) => {
+  // Track active section
+  useEffect(() => {
+    if (view !== 'home') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-80px 0px -50% 0px', threshold: 0 }
+    );
+
+    const sections = document.querySelectorAll('section[id]');
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [view]);
+
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const headerOffset = 80;
+      const elementPosition = el.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNavClick = (section: string) => {
     setMobileMenuOpen(false);
 
-    if (action === 'orders') {
+    if (section === '') {
+      // Pesanan
       setView('orders');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    // If not on home view, switch back first
     if (view !== 'home') {
       selectProduct(null);
       setView('home');
       // Wait for view transition then scroll
-      setTimeout(() => {
-        scrollToSection(action);
-      }, 400);
+      requestAnimationFrame(() => {
+        setTimeout(() => scrollToSection(section), 350);
+      });
     } else {
-      scrollToSection(action);
-    }
-  };
-
-  const scrollToSection = (section: string) => {
-    if (section === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'products') {
-      const el = document.getElementById('product-catalog');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (section === 'promo') {
-      const el = document.getElementById('promo-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToSection(section);
     }
   };
 
@@ -76,8 +96,8 @@ export default function Header() {
       transition={{ type: 'spring', stiffness: 100, damping: 20 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-xl shadow-lg shadow-green-100/50 border-b border-green-100/50'
-          : 'bg-white/80 backdrop-blur-md border-b border-transparent'
+          ? 'bg-white/90 backdrop-blur-2xl shadow-lg shadow-green-100/40 border-b border-green-100/50'
+          : 'bg-white/70 backdrop-blur-md border-b border-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -86,7 +106,7 @@ export default function Header() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => handleNavClick('hero')}
+            onClick={() => handleNavClick('promo-section')}
             className="flex items-center gap-2.5"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md shadow-green-200">
@@ -107,16 +127,28 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
               const Icon = link.icon;
+              const isActive = view === 'home' && link.section === activeSection && link.section !== '';
               return (
                 <motion.button
                   key={link.label}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => handleNavClick(link.action)}
-                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-green-600 hover:bg-green-50/80 rounded-xl transition-all duration-200"
+                  onClick={() => handleNavClick(link.section)}
+                  className={`relative flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-300 ${
+                    isActive
+                      ? 'text-green-700 bg-green-50'
+                      : 'text-gray-500 hover:text-green-600 hover:bg-green-50/80'
+                  }`}
                 >
                   <Icon className="h-4 w-4" />
                   {link.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeNav"
+                      className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"
+                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                    />
+                  )}
                 </motion.button>
               );
             })}
@@ -186,7 +218,7 @@ export default function Header() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.08 }}
-                        onClick={() => handleNavClick(link.action)}
+                        onClick={() => handleNavClick(link.section)}
                         className="flex items-center gap-3 px-4 py-3.5 text-left text-base font-medium text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-xl transition-all duration-200"
                       >
                         <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">

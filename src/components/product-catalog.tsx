@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Star, Plus, ShoppingCart } from 'lucide-react';
+import { Star, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -135,6 +135,20 @@ export default function ProductCatalog() {
                             className="object-contain drop-shadow-2xl"
                           />
                         </motion.div>
+
+                        {/* Quick add overlay */}
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent h-20 flex items-end justify-center pb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          <motion.div whileTap={{ scale: 0.9 }}>
+                            <Button
+                              size="sm"
+                              className="bg-white/90 text-green-700 hover:bg-white font-bold rounded-full px-5 shadow-lg text-xs"
+                              onClick={(e) => handleAddToCart(e, product)}
+                            >
+                              <Plus className="h-3.5 w-3.5 mr-1" />
+                              Tambah Cepat
+                            </Button>
+                          </motion.div>
+                        </div>
                       </div>
 
                       {/* Product Info */}

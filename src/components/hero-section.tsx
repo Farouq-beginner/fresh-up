@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Sparkles, ArrowDown, Zap, Droplets } from 'lucide-react';
+import { Sparkles, ArrowDown, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 
@@ -12,6 +12,8 @@ const floatingFruits = [
   { emoji: '🥭', x: '75%', y: '70%', delay: 0.5, duration: 4.5 },
   { emoji: '🍋', x: '15%', y: '75%', delay: 1.5, duration: 3.8 },
   { emoji: '🫐', x: '50%', y: '10%', delay: 2, duration: 4.2 },
+  { emoji: '✨', x: '30%', y: '40%', delay: 0.8, duration: 5 },
+  { emoji: '🍃', x: '65%', y: '50%', delay: 1.2, duration: 4.8 },
 ];
 
 export default function HeroSection() {
@@ -19,10 +21,16 @@ export default function HeroSection() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [1, 1.05]);
 
   const scrollToProducts = () => {
     const el = document.getElementById('product-catalog');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const headerOffset = 80;
+      const elementPosition = el.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -53,11 +61,12 @@ export default function HeroSection() {
       {floatingFruits.map((fruit, i) => (
         <motion.div
           key={i}
-          className="absolute text-4xl sm:text-5xl pointer-events-none select-none"
+          className="absolute text-3xl sm:text-5xl pointer-events-none select-none"
           style={{ left: fruit.x, top: fruit.y }}
           animate={{
-            y: [0, -20, 0],
+            y: [0, -25, 0],
             rotate: [0, 10, -10, 0],
+            scale: [1, 1.1, 1],
           }}
           transition={{
             duration: fruit.duration,
@@ -71,8 +80,16 @@ export default function HeroSection() {
       ))}
 
       {/* Glowing orbs */}
-      <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-yellow-300/15 rounded-full blur-[100px] animate-pulse" />
-      <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-green-300/20 rounded-full blur-[120px]" />
+      <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.25, 0.15] }}
+        transition={{ duration: 4, repeat: Infinity }}
+        className="absolute top-1/4 right-1/4 w-72 h-72 bg-yellow-300/15 rounded-full blur-[100px]"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.2, 0.1] }}
+        transition={{ duration: 5, repeat: Infinity, delay: 1 }}
+        className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-green-300/20 rounded-full blur-[120px]"
+      />
 
       <motion.div style={{ y, opacity }} className="relative w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
@@ -111,7 +128,7 @@ export default function HeroSection() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
-                className="text-lg sm:text-xl text-white/75 mb-8 max-w-lg mx-auto lg:mx-auto leading-relaxed"
+                className="text-lg sm:text-xl text-white/75 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed"
               >
                 100% Buah Asli · Rendah Gula · Tanpa Pengawet · Kaya Vitamin C
               </motion.p>
@@ -123,7 +140,7 @@ export default function HeroSection() {
                 transition={{ delay: 0.6, type: 'spring', stiffness: 200 }}
                 className="mb-10"
               >
-                <div className="inline-flex items-center gap-3 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-400 rounded-2xl px-7 py-4 shadow-2xl shadow-orange-500/30">
+                <div className="inline-flex items-center gap-3 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-400 rounded-2xl px-7 py-4 shadow-2xl shadow-orange-500/30 animate-glow-pulse">
                   <motion.span
                     animate={{ rotate: [0, 15, -15, 0] }}
                     transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
@@ -185,13 +202,13 @@ export default function HeroSection() {
               transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
               className="relative flex justify-center lg:justify-end"
             >
-              <div className="relative w-full max-w-md lg:max-w-xl">
+              <motion.div style={{ scale }} className="relative w-full max-w-md lg:max-w-xl">
                 {/* Glow behind image */}
                 <div className="absolute inset-4 bg-gradient-to-br from-yellow-300/30 via-green-300/20 to-orange-300/30 rounded-[2rem] blur-2xl" />
                 <div className="absolute inset-0 bg-white/10 rounded-[2rem] blur-xl" />
 
                 <motion.div
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ scale: 1.03, rotate: 0.5 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   className="relative"
                 >
@@ -207,7 +224,7 @@ export default function HeroSection() {
 
                 {/* Floating cards */}
                 <motion.div
-                  animate={{ y: [0, -10, 0] }}
+                  animate={{ y: [0, -10, 0], rotate: [0, -2, 0] }}
                   transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
                   className="absolute -left-4 sm:left-0 top-6 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 border border-white/50"
                 >
@@ -220,7 +237,7 @@ export default function HeroSection() {
                   </div>
                 </motion.div>
                 <motion.div
-                  animate={{ y: [0, 10, 0] }}
+                  animate={{ y: [0, 10, 0], rotate: [0, 2, 0] }}
                   transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
                   className="absolute -right-4 sm:right-0 top-1/3 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 border border-white/50"
                 >
@@ -233,7 +250,7 @@ export default function HeroSection() {
                   </div>
                 </motion.div>
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  animate={{ y: [0, -8, 0], rotate: [0, -1, 0] }}
                   transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
                   className="absolute left-4 sm:left-10 bottom-10 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 border border-white/50"
                 >
@@ -245,7 +262,7 @@ export default function HeroSection() {
                     </div>
                   </div>
                 </motion.div>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>

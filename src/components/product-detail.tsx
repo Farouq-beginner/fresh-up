@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, Minus, ShoppingCart, Star, Check, Truck, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Minus, ShoppingCart, Star, Truck, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAppStore } from '@/lib/store';
+import { PRODUCTS } from '@/lib/types';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -46,6 +48,8 @@ export default function ProductDetail() {
     { icon: '💪', text: 'Kaya Vitamin C' },
     { icon: '🧪', text: '250ml per botol' },
   ];
+
+  const otherProducts = PRODUCTS.filter((p) => p.id !== product.id);
 
   return (
     <section className="py-20 sm:py-28 bg-gradient-to-b from-white to-gray-50 min-h-screen">
@@ -264,6 +268,63 @@ export default function ProductDetail() {
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Other Variants */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-24"
+        >
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-8">
+            Varian Lainnya
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {otherProducts.map((p) => (
+              <motion.div
+                key={p.id}
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
+                <Card
+                  className="cursor-pointer overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 rounded-2xl bg-white"
+                  onClick={() => {
+                    selectProduct(p);
+                    setQuantity(1);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center">
+                      <div
+                        className="w-28 h-28 flex items-center justify-center shrink-0"
+                        style={{
+                          background: `linear-gradient(135deg, ${p.colorFrom}25, ${p.colorTo}40)`,
+                        }}
+                      >
+                        <div className="relative w-16 h-24">
+                          <Image
+                            src={p.image}
+                            alt={p.name}
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+                      <div className="p-4">
+                        <p className="font-bold text-gray-900">{p.name}</p>
+                        <p className="text-sm text-gray-500">Rasa {p.flavor}</p>
+                        <p className="text-lg font-black text-green-700 mt-1">
+                          Rp {p.price.toLocaleString('id-ID')}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </section>
   );
