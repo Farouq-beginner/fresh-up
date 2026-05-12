@@ -85,8 +85,8 @@ export default function FeaturesSection() {
           </motion.span>
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
             Kenapa Pilih{' '}
-            <span className="bg-gradient-to-r from-green-600 to-emerald-500 bg-clip-text text-transparent">
-              FreshUp
+            <span>
+              <span className="text-green-600">Fresh</span><span className="text-orange-500">Up</span>
             </span>
             ?
           </h2>

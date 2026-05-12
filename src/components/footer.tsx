@@ -34,16 +34,18 @@ export default function Footer() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-green-900/30">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center">
                 <Image
-                  src="/products/logo.png"
+                  src="/products/logo-no-bg.png"
                   alt="FreshUp Logo"
-                  width={26}
-                  height={26}
+                  width={40}
+                  height={40}
                   className="object-contain"
                 />
               </div>
-              <span className="text-2xl font-extrabold text-white">FreshUp</span>
+              <span className="text-2xl font-extrabold tracking-tight">
+                <span className="text-green-400">Fresh</span><span className="text-orange-400">Up</span>
+              </span>
             </div>
             <p className="text-sm text-gray-400 mb-5 leading-relaxed">
               <span className="text-green-400 font-bold">SEGARNYA HIDUP SEHAT</span>
@@ -70,8 +72,8 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 { label: 'Beranda', section: 'promo-section' },
-                { label: 'Produk', section: 'product-catalog' },
                 { label: 'Promo', section: 'promo-section' },
+                { label: 'Produk', section: 'product-catalog' },
               ].map((item) => (
                 <li key={item.label}>
                   <button

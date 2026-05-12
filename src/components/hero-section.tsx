@@ -11,8 +11,7 @@ const floatingFruits = [
   { emoji: '🍓', x: '85%', y: '20%', delay: 1, duration: 3.5 },
   { emoji: '🥭', x: '75%', y: '70%', delay: 0.5, duration: 4.5 },
   { emoji: '🍋', x: '15%', y: '75%', delay: 1.5, duration: 3.8 },
-  { emoji: '🫐', x: '50%', y: '10%', delay: 2, duration: 4.2 },
-  { emoji: '✨', x: '30%', y: '40%', delay: 0.8, duration: 5 },
+  { emoji: '✨', x: '50%', y: '10%', delay: 2, duration: 4.2 },
   { emoji: '🍃', x: '65%', y: '50%', delay: 1.2, duration: 4.8 },
 ];
 
@@ -110,11 +109,11 @@ export default function HeroSection() {
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.1] mb-6"
+                className="text-5xl sm:text-6xl lg:text-7xl font-black leading-[1.1] mb-6"
               >
-                <span className="block">Fresh</span>
+                <span className="block text-green-400">Fresh</span>
                 <span className="block">
-                  Up!{' '}
+                  <span className="text-orange-400">Up!</span>{' '}
                   <span className="bg-gradient-to-r from-yellow-300 via-amber-300 to-orange-300 bg-clip-text text-transparent">
                     Segarnya
                   </span>

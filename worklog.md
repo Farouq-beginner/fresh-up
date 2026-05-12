@@ -1,25 +1,31 @@
 ---
 Task ID: 1
 Agent: main
-Task: Fix FreshUp e-commerce app - navigation, WhatsApp, design improvements
+Task: Apply all user-requested changes to FreshUp e-commerce app
 
 Work Log:
-- Restarted dev server (was stopped from previous session)
-- Fixed navigation buttons in header.tsx - added smooth scroll with header offset, IntersectionObserver for active section tracking, active indicator animation
-- Improved WhatsApp button in page.tsx - real WhatsApp icon SVG, tooltip on hover, pulse animation, opens wa.me link
-- Added ScrollToTop button component
-- Enhanced hero-section.tsx - more floating fruits, parallax scale effect, animated glowing orbs, promo banner with glow-pulse
-- Improved features-section.tsx - hover shadow effects, stagger animations
-- Enhanced product-catalog.tsx - quick add overlay on hover, badge animations
-- Improved product-detail.tsx - added Varian Lainnya section, Card/CardContent import fix
-- Updated footer.tsx - wave SVG separator, functional scroll-to-section links for menu items
-- All lint errors fixed
-- Dev server confirmed running and responding HTTP 200
+- Checked current project state - all components, store, types
+- Removed background from FreshUp logo using rembg Python library → created logo-no-bg.png
+- Reordered top menu navigation: Beranda → Promo → Produk → Pesanan (was Beranda → Produk → Promo → Pesanan)
+- Made Beranda scroll to top, Promo scroll to promo-section (previously both went to promo-section)
+- Updated FreshUp branding text across all components: "Fresh" in green, "Up" in orange
+  - Header (desktop + mobile sheet)
+  - Hero section (Fresh in green-400, Up! in orange-400 on dark bg)
+  - Features section
+  - Product catalog section
+  - Footer
+- Replaced logo.png with logo-no-bg.png in: header, footer, layout favicon
+- Removed blueberry (🫐) emoji from floating fruits in hero section
+- Enhanced page transitions with smoother easing (cubic-bezier [0.25, 0.46, 0.45, 0.94])
+- Added scale + y-axis transitions for page views, fade for home view
+- Fixed text/background contrast: "Fresh" in green-400 (visible on dark green bg), "Up" in orange-400 (clear on dark green bg)
+- Updated footer menu order to match header: Beranda, Promo, Produk
+- Fixed syntax error (double }} in onClick handler)
 
 Stage Summary:
-- Navigation buttons (Beranda, Produk, Promo, Pesanan) now work with smooth scroll
-- WhatsApp floating button with real wa.me link and WhatsApp icon
-- Scroll-to-top button added
-- Design improvements across all components
-- All footer links now functional
-- Product detail shows other variants section
+- Logo background successfully removed (logo-no-bg.png created)
+- All branding text now uses green for "Fresh" and orange for "Up"
+- Navigation menu reordered: Beranda, Promo, Produk, Pesanan
+- Blueberry removed from floating fruits
+- Smooth page transitions implemented with AnimatePresence
+- Dev server running and page compiles successfully (HTTP 200)

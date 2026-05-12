@@ -16,9 +16,9 @@ import {
 import { useAppStore } from '@/lib/store';
 
 const navLinks = [
-  { label: 'Beranda', icon: Home, section: 'promo-section' },
-  { label: 'Produk', icon: ShoppingBagIcon, section: 'product-catalog' },
+  { label: 'Beranda', icon: Home, section: 'top' },
   { label: 'Promo', icon: Tag, section: 'promo-section' },
+  { label: 'Produk', icon: ShoppingBagIcon, section: 'product-catalog' },
   { label: 'Pesanan', icon: ClipboardList, section: '' },
 ];
 
@@ -28,7 +28,7 @@ export default function Header() {
   const view = useAppStore((s) => s.view);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('promo-section');
+  const [activeSection, setActiveSection] = useState('top');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -52,10 +52,26 @@ export default function Header() {
 
     const sections = document.querySelectorAll('section[id]');
     sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+
+    // Track if at top
+    const onScroll = () => {
+      if (window.scrollY < 100) {
+        setActiveSection('top');
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [view]);
 
   const scrollToSection = (sectionId: string) => {
+    if (sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const el = document.getElementById(sectionId);
     if (el) {
       const headerOffset = 80;
@@ -106,20 +122,20 @@ export default function Header() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => handleNavClick('promo-section')}
+            onClick={() => handleNavClick('top')}
             className="flex items-center gap-2.5"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md shadow-green-200">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center">
               <Image
-                src="/products/logo.png"
+                src="/products/logo-no-bg.png"
                 alt="FreshUp"
-                width={28}
-                height={28}
+                width={36}
+                height={36}
                 className="object-contain"
               />
             </div>
-            <span className="text-xl font-extrabold bg-gradient-to-r from-green-600 via-emerald-500 to-teal-500 bg-clip-text text-transparent">
-              FreshUp
+            <span className="text-xl font-extrabold tracking-tight">
+              <span className="text-green-600">Fresh</span><span className="text-orange-500">Up</span>
             </span>
           </motion.button>
 
@@ -127,7 +143,7 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
               const Icon = link.icon;
-              const isActive = view === 'home' && link.section === activeSection && link.section !== '';
+              const isActive = view === 'home' && link.section === activeSection;
               return (
                 <motion.button
                   key={link.label}
@@ -195,16 +211,18 @@ export default function Header() {
                 <div className="bg-gradient-to-b from-green-600 to-emerald-700 p-6">
                   <SheetHeader>
                     <SheetTitle className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center">
                         <Image
-                          src="/products/logo.png"
+                          src="/products/logo-no-bg.png"
                           alt="FreshUp"
-                          width={28}
-                          height={28}
+                          width={36}
+                          height={36}
                           className="object-contain"
                         />
                       </div>
-                      <span className="text-lg font-bold text-white">FreshUp</span>
+                      <span className="text-lg font-bold text-white tracking-tight">
+                        <span className="text-green-300">Fresh</span><span className="text-orange-300">Up</span>
+                      </span>
                     </SheetTitle>
                   </SheetHeader>
                   <p className="text-green-100 text-sm mt-2">Segarnya Hidup Sehat</p>

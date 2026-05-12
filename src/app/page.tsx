@@ -92,6 +92,20 @@ function ScrollToTopButton() {
   );
 }
 
+const pageTransition = {
+  initial: { opacity: 0, y: 20, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -10, scale: 0.99 },
+  transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+};
+
+const homeTransition = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: { duration: 0.5, ease: 'easeInOut' },
+};
+
 export default function HomePage() {
   const view = useAppStore((s) => s.view);
 
@@ -105,13 +119,7 @@ export default function HomePage() {
       <main className="flex-1 pt-16">
         <AnimatePresence mode="wait">
           {view === 'home' && (
-            <motion.div
-              key="home"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-            >
+            <motion.div key="home" {...homeTransition}>
               <HeroSection />
               <FeaturesSection />
               <ProductCatalog />
@@ -119,37 +127,19 @@ export default function HomePage() {
           )}
 
           {view === 'product' && (
-            <motion.div
-              key="product"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <motion.div key="product" {...pageTransition}>
               <ProductDetail />
             </motion.div>
           )}
 
           {view === 'checkout' && (
-            <motion.div
-              key="checkout"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <motion.div key="checkout" {...pageTransition}>
               <CheckoutView />
             </motion.div>
           )}
 
           {view === 'orders' && (
-            <motion.div
-              key="orders"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <motion.div key="orders" {...pageTransition}>
               <OrderHistory />
             </motion.div>
           )}

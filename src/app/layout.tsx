@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "FreshUp adalah minuman buah segar 100% asli, rendah gula, tanpa pengawet. Tersedia dalam 3 varian: Orange Fresh, Strawberry Blast, dan Mango Boost.",
   keywords: ["FreshUp", "minuman buah", "jus segar", "rendah gula", "tanpa pengawet", "orange", "strawberry", "mango"],
   icons: {
-    icon: "/products/logo.png",
+    icon: "/products/logo-no-bg.png",
   },
 };
 
