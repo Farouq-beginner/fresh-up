@@ -10,20 +10,20 @@ import { useAppStore } from '@/lib/store';
 import { PRODUCTS, Product } from '@/lib/types';
 import { toast } from 'sonner';
 
-const badgeColors: Record<string, string> = {
-  'Best Seller': 'bg-orange-500 text-white border-orange-600',
-  Popular: 'bg-pink-500 text-white border-pink-600',
-  New: 'bg-amber-500 text-white border-amber-600',
+const badgeColors: Record<string, { bg: string; text: string; glow: string }> = {
+  'Best Seller': { bg: 'bg-gradient-to-r from-orange-500 to-amber-500', text: 'text-white', glow: 'shadow-orange-200' },
+  Popular: { bg: 'bg-gradient-to-r from-pink-500 to-rose-500', text: 'text-white', glow: 'shadow-pink-200' },
+  New: { bg: 'bg-gradient-to-r from-amber-500 to-yellow-500', text: 'text-white', glow: 'shadow-amber-200' },
 };
 
 const containerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
+  visible: { transition: { staggerChildren: 0.18 } },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 60, scale: 0.9 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function ProductCatalog() {
@@ -32,110 +32,159 @@ export default function ProductCatalog() {
   const handleAddToCart = (e: React.MouseEvent, product: Product) => {
     e.stopPropagation();
     addToCart(product, 1);
-    toast.success(`${product.name} ditambahkan ke keranjang!`, {
-      description: `${product.flavor} - Rp ${product.price.toLocaleString('id-ID')}`,
+    toast.success(`${product.name} ditambahkan!`, {
+      description: `${product.flavor} — Rp ${product.price.toLocaleString('id-ID')}`,
     });
   };
 
   return (
-    <section id="product-catalog" className="py-16 sm:py-20 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">
-            Pilihan Rasa <span className="text-green-600">FreshUp!</span>
+    <section id="product-catalog" className="py-20 sm:py-28 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+      {/* Decorative blobs */}
+      <div className="absolute top-20 right-0 w-80 h-80 bg-orange-100/30 rounded-full blur-[120px]" />
+      <div className="absolute bottom-20 left-0 w-96 h-96 bg-green-100/30 rounded-full blur-[120px]" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-block bg-green-50 text-green-700 text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+          >
+            🍹 Pilihan Rasa
+          </motion.span>
+          <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
+            Pilihan Rasa{' '}
+            <span className="bg-gradient-to-r from-green-600 to-emerald-500 bg-clip-text text-transparent">
+              FreshUp!
+            </span>
           </h2>
           <p className="text-gray-500 text-lg">Temukan varian favorit Anda</p>
-        </div>
+        </motion.div>
 
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-50px' }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {PRODUCTS.map((product) => (
-            <motion.div key={product.id} variants={cardVariants}>
-              <Card
-                className="group cursor-pointer overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 rounded-2xl"
-                onClick={() => selectProduct(product)}
-              >
-                <CardContent className="p-0">
-                  {/* Product Image Area */}
-                  <div
-                    className="relative h-64 sm:h-72 flex items-center justify-center overflow-hidden"
-                    style={{
-                      background: `linear-gradient(135deg, ${product.colorFrom}33, ${product.colorTo}55)`,
-                    }}
+          {PRODUCTS.map((product) => {
+            const badge = badgeColors[product.badge || ''] || badgeColors['New'];
+            return (
+              <motion.div key={product.id} variants={cardVariants}>
+                <motion.div
+                  whileHover={{ y: -12 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                >
+                  <Card
+                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl bg-white"
+                    onClick={() => selectProduct(product)}
                   >
-                    {/* Badge */}
-                    {product.badge && (
-                      <div className="absolute top-4 left-4 z-10">
-                        <Badge className={`${badgeColors[product.badge] || ''} text-xs font-bold px-3 py-1`}>
-                          {product.badge}
-                        </Badge>
-                      </div>
-                    )}
-
-                    {/* Product Image */}
-                    <div className="relative w-32 h-56 sm:w-36 sm:h-64 group-hover:scale-110 transition-transform duration-500">
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        className="object-contain drop-shadow-lg"
-                      />
-                    </div>
-
-                    {/* Decorative circles */}
-                    <div
-                      className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full opacity-20"
-                      style={{ backgroundColor: product.colorFrom }}
-                    />
-                    <div
-                      className="absolute -top-4 -left-4 w-20 h-20 rounded-full opacity-10"
-                      style={{ backgroundColor: product.colorTo }}
-                    />
-                  </div>
-
-                  {/* Product Info */}
-                  <div className="p-5">
-                    <div className="flex items-center gap-1 mb-2">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-4 w-4 ${
-                            i < Math.floor(product.rating)
-                              ? 'text-yellow-400 fill-yellow-400'
-                              : 'text-gray-300'
-                          }`}
-                        />
-                      ))}
-                      <span className="text-xs text-gray-500 ml-1">({product.rating})</span>
-                    </div>
-
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">{product.name}</h3>
-                    <p className="text-sm text-gray-500 mb-1">Rasa {product.flavor}</p>
-                    <p className="text-xs text-gray-400 mb-3">{product.volume} / botol</p>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl font-extrabold text-green-700">
-                        Rp {product.price.toLocaleString('id-ID')}
-                      </span>
-                      <Button
-                        size="sm"
-                        className="bg-green-600 hover:bg-green-700 text-white rounded-full px-4"
-                        onClick={(e) => handleAddToCart(e, product)}
+                    <CardContent className="p-0">
+                      {/* Product Image Area */}
+                      <div
+                        className="relative h-72 sm:h-80 flex items-center justify-center overflow-hidden"
+                        style={{
+                          background: `linear-gradient(135deg, ${product.colorFrom}25, ${product.colorTo}45)`,
+                        }}
                       >
-                        <Plus className="h-4 w-4 mr-1" />
-                        Keranjang
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                        {/* Animated background circles */}
+                        <motion.div
+                          animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
+                          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                          className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full"
+                          style={{ backgroundColor: product.colorFrom }}
+                        />
+                        <motion.div
+                          animate={{ scale: [1, 1.3, 1], opacity: [0.05, 0.15, 0.05] }}
+                          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+                          className="absolute -top-8 -left-8 w-36 h-36 rounded-full"
+                          style={{ backgroundColor: product.colorTo }}
+                        />
+
+                        {/* Badge */}
+                        {product.badge && (
+                          <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="absolute top-5 left-5 z-10"
+                          >
+                            <Badge className={`${badge.bg} ${badge.text} text-xs font-bold px-4 py-1.5 shadow-lg ${badge.glow} rounded-full`}>
+                              {product.badge}
+                            </Badge>
+                          </motion.div>
+                        )}
+
+                        {/* Product Image */}
+                        <motion.div
+                          whileHover={{ scale: 1.15, rotate: -2 }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+                          className="relative w-36 h-60 sm:w-40 sm:h-68"
+                        >
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            className="object-contain drop-shadow-2xl"
+                          />
+                        </motion.div>
+                      </div>
+
+                      {/* Product Info */}
+                      <div className="p-6">
+                        <div className="flex items-center gap-1 mb-3">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, scale: 0 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: i * 0.1 }}
+                            >
+                              <Star
+                                className={`h-4 w-4 ${
+                                  i < Math.floor(product.rating)
+                                    ? 'text-yellow-400 fill-yellow-400'
+                                    : 'text-gray-200'
+                                }`}
+                              />
+                            </motion.div>
+                          ))}
+                          <span className="text-xs text-gray-400 ml-1.5 font-medium">({product.rating})</span>
+                        </div>
+
+                        <h3 className="text-xl font-bold text-gray-900 mb-1">{product.name}</h3>
+                        <p className="text-sm text-gray-500 mb-1">Rasa {product.flavor}</p>
+                        <p className="text-xs text-gray-400 mb-4">{product.volume} / botol</p>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-2xl font-black text-green-700">
+                            Rp {product.price.toLocaleString('id-ID')}
+                          </span>
+                          <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                            <Button
+                              size="sm"
+                              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-full px-5 shadow-lg shadow-green-200/50 font-semibold"
+                              onClick={(e) => handleAddToCart(e, product)}
+                            >
+                              <Plus className="h-4 w-4 mr-1.5" />
+                              Keranjang
+                            </Button>
+                          </motion.div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

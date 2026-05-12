@@ -1,75 +1,128 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { Droplets, ShieldCheck, Candy, HeartPulse } from 'lucide-react';
 
 const features = [
   {
-    icon: '🍊',
+    icon: Droplets,
+    emoji: '🍊',
     title: '100% Buah Asli',
     description: 'Dibuat dari sari buah asli pilihan tanpa campuran sintetis',
+    gradient: 'from-orange-50 to-amber-50',
+    iconBg: 'bg-orange-100',
+    iconColor: 'text-orange-600',
+    border: 'border-orange-100',
   },
   {
-    icon: '🚫',
+    icon: ShieldCheck,
+    emoji: '🚫',
     title: 'Tanpa Pengawet',
     description: 'Bebas pengawet buatan dan bahan kimia berbahaya',
+    gradient: 'from-emerald-50 to-green-50',
+    iconBg: 'bg-emerald-100',
+    iconColor: 'text-emerald-600',
+    border: 'border-emerald-100',
   },
   {
-    icon: '🍬',
+    icon: Candy,
+    emoji: '🍬',
     title: 'Rendah Gula',
     description: 'Kandungan gula rendah, aman untuk diet dan gaya hidup sehat',
+    gradient: 'from-pink-50 to-rose-50',
+    iconBg: 'bg-pink-100',
+    iconColor: 'text-pink-600',
+    border: 'border-pink-100',
   },
   {
-    icon: '💪',
+    icon: HeartPulse,
+    emoji: '💪',
     title: 'Kaya Vitamin C',
     description: 'Sumber vitamin C alami untuk daya tahan tubuh optimal',
+    gradient: 'from-yellow-50 to-lime-50',
+    iconBg: 'bg-yellow-100',
+    iconColor: 'text-yellow-600',
+    border: 'border-yellow-100',
   },
 ];
 
 const containerVariants = {
   hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.15 },
-  },
+  visible: { transition: { staggerChildren: 0.12 } },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 40, scale: 0.9 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function FeaturesSection() {
   return (
-    <section className="py-16 sm:py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">
-            Kenapa Pilih <span className="text-green-600">FreshUp</span>?
+    <section className="py-20 sm:py-28 bg-white relative overflow-hidden">
+      {/* Decorative bg */}
+      <div className="absolute top-0 left-0 w-72 h-72 bg-green-100/40 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-100/30 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-block bg-green-50 text-green-700 text-sm font-bold px-4 py-1.5 rounded-full mb-4"
+          >
+            ✨ Keunggulan Kami
+          </motion.span>
+          <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
+            Kenapa Pilih{' '}
+            <span className="bg-gradient-to-r from-green-600 to-emerald-500 bg-clip-text text-transparent">
+              FreshUp
+            </span>
+            ?
           </h2>
           <p className="text-gray-500 text-lg max-w-2xl mx-auto">
             Kualitas terbaik untuk kesehatan Anda dan keluarga
           </p>
-        </div>
+        </motion.div>
 
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
+          viewport={{ once: true, margin: '-50px' }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
-          {features.map((feature) => (
-            <motion.div
-              key={feature.title}
-              variants={itemVariants}
-              className="group relative bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow border border-green-100"
-            >
-              <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white shadow-sm group-hover:scale-110 transition-transform">
-                <span className="text-3xl">{feature.icon}</span>
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
-              <p className="text-sm text-gray-600 leading-relaxed">{feature.description}</p>
-            </motion.div>
-          ))}
+          {features.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <motion.div
+                key={feature.title}
+                variants={itemVariants}
+                whileHover={{ y: -8, scale: 1.02 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl transition-shadow duration-500 border ${feature.border} cursor-pointer`}
+              >
+                <div className="absolute inset-0 rounded-3xl bg-white/0 group-hover:bg-white/40 transition-colors duration-300" />
+                <div className="relative">
+                  <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.5 }}
+                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-md group-hover:scale-110 transition-all duration-300`}
+                  >
+                    <Icon className={`h-7 w-7 ${feature.iconColor}`} />
+                  </motion.div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">{feature.description}</p>
+                </div>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

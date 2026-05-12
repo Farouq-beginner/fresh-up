@@ -74,3 +74,30 @@ Stage Summary:
 - Fresh green/emerald color scheme with flavor-specific gradients
 - Mobile-first responsive design
 - API integration with products, cart, checkout, and orders endpoints
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Fix navigation, add WhatsApp, improve design & animations
+
+Work Log:
+- Fixed header navigation: Beranda scrolls to top, Produk scrolls to catalog, Promo scrolls to hero/promo section, Pesanan switches to orders view
+- Added scroll-aware header with shadow on scroll
+- Added mobile menu with gradient header and icon-based nav items
+- Added floating WhatsApp button (bottom-right) with pulse animation, links to wa.me/6281234567890
+- Added WhatsApp buttons in footer and product detail page
+- Hero section: parallax scroll, animated gradient background, floating fruit emojis, grid pattern, enhanced promo banner with rotate animation
+- Features section: Lucide icons, per-feature color themes, hover lift + scale animations, decorative blur backgrounds
+- Product catalog: gradient badges with glow shadows, animated background circles, hover scale on product images, staggered star animations, gradient add-to-cart button
+- Product detail: feature list with emoji icons, WhatsApp "Tanya via WhatsApp" button, animated decorative circles, gradient CTA button
+- Cart drawer: layout animations with spring physics, hover/tap animations, gradient checkout button
+- Footer: gradient brand background, WhatsApp chat button, improved spacing
+- Main page: WhatsApp floating button with ping animation
+- All view transitions use cubic-bezier easing [0.22, 1, 0.36, 1]
+- ESLint passes with no errors
+
+Stage Summary:
+- All navigation buttons now work with smooth scrolling
+- WhatsApp integration complete (floating button + footer + product detail)
+- Significantly improved visual design with gradients, glassmorphism, blur effects
+- Enhanced animations: parallax, spring physics, staggered reveals, hover transforms, pulse effects
