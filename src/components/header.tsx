@@ -16,7 +16,7 @@ import {
 import { useAppStore } from '@/lib/store';
 
 const navLinks = [
-  { label: 'Beranda', icon: Home, section: 'top' },
+  { label: 'Beranda', icon: Home, section: 'home-carousel' },
   { label: 'Promo', icon: Tag, section: 'promo-section' },
   { label: 'Produk', icon: ShoppingBagIcon, section: 'product-catalog' },
   { label: 'Pesanan', icon: ClipboardList, section: '' },
@@ -68,7 +68,7 @@ export default function Header() {
   }, [view]);
 
   const scrollToSection = (sectionId: string) => {
-    if (sectionId === 'top') {
+    if (sectionId === 'top' || sectionId === 'home-carousel') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -122,7 +122,7 @@ export default function Header() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => handleNavClick('top')}
+            onClick={() => handleNavClick('home-carousel')}
             className="flex items-center gap-2.5"
           >
             <div className="w-9 h-9 rounded-xl flex items-center justify-center">

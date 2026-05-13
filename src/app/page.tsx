@@ -2,8 +2,9 @@
 
 import { useAppStore } from '@/lib/store';
 import Header from '@/components/header';
-import HeroSection from '@/components/hero-section';
+import HeroCarousel from '@/components/hero-carousel';
 import FeaturesSection from '@/components/features-section';
+import PromoSection from '@/components/promo-section';
 import ProductCatalog from '@/components/product-catalog';
 import ProductDetail from '@/components/product-detail';
 import CartDrawer from '@/components/cart-drawer';
@@ -120,8 +121,13 @@ export default function HomePage() {
         <AnimatePresence mode="wait">
           {view === 'home' && (
             <motion.div key="home" {...homeTransition}>
-              <HeroSection />
+              {/* Spotify-like carousel at the top */}
+              <HeroCarousel />
+              {/* Features */}
               <FeaturesSection />
+              {/* Promo section above products */}
+              <PromoSection />
+              {/* Product catalog */}
               <ProductCatalog />
             </motion.div>
           )}

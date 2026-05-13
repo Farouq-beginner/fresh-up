@@ -14,10 +14,11 @@ const features = [
     iconColor: 'text-orange-600',
     border: 'border-orange-100',
     hoverShadow: 'hover:shadow-orange-100/60',
+    glowColor: 'rgba(249,115,22,0.15)',
   },
   {
     icon: ShieldCheck,
-    emoji: '🚫',
+    emoji: '🛡️',
     title: 'Tanpa Pengawet',
     description: 'Bebas pengawet buatan dan bahan kimia berbahaya',
     gradient: 'from-emerald-50 to-green-50',
@@ -25,6 +26,7 @@ const features = [
     iconColor: 'text-emerald-600',
     border: 'border-emerald-100',
     hoverShadow: 'hover:shadow-emerald-100/60',
+    glowColor: 'rgba(16,185,129,0.15)',
   },
   {
     icon: Candy,
@@ -36,6 +38,7 @@ const features = [
     iconColor: 'text-pink-600',
     border: 'border-pink-100',
     hoverShadow: 'hover:shadow-pink-100/60',
+    glowColor: 'rgba(236,72,153,0.15)',
   },
   {
     icon: HeartPulse,
@@ -47,6 +50,7 @@ const features = [
     iconColor: 'text-yellow-600',
     border: 'border-yellow-100',
     hoverShadow: 'hover:shadow-yellow-100/60',
+    glowColor: 'rgba(234,179,8,0.15)',
   },
 ];
 
@@ -56,14 +60,24 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 40, scale: 0.9 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 40, scale: 0.9, rotateX: 15 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotateX: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
 export default function FeaturesSection() {
   return (
-    <section id="features-section" className="py-20 sm:py-28 bg-white relative overflow-hidden">
-      {/* Decorative bg */}
+    <section
+      id="features-section"
+      className="py-20 sm:py-28 bg-white relative overflow-hidden"
+      style={{ perspective: '1000px' }}
+    >
+      {/* Decorative bg with 3D depth */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-green-100/40 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-100/30 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3" />
 
@@ -86,7 +100,8 @@ export default function FeaturesSection() {
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
             Kenapa Pilih{' '}
             <span>
-              <span className="text-green-600">Fresh</span><span className="text-orange-500">Up</span>
+              <span className="text-green-600">Fresh</span>
+              <span className="text-orange-500">Up</span>
             </span>
             ?
           </h2>
@@ -108,21 +123,54 @@ export default function FeaturesSection() {
               <motion.div
                 key={feature.title}
                 variants={itemVariants}
-                whileHover={{ y: -8, scale: 1.03 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer`}
+                whileHover={{
+                  y: -10,
+                  rotateY: 5,
+                  rotateX: 3,
+                  scale: 1.04,
+                  transition: { type: 'spring', stiffness: 300, damping: 20 },
+                }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-shadow duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
               >
-                <div className="absolute inset-0 rounded-3xl bg-white/0 group-hover:bg-white/40 transition-colors duration-300" />
-                <div className="relative">
+                {/* 3D glow effect on hover */}
+                <div
+                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{
+                    boxShadow: `inset 0 0 60px ${feature.glowColor}, 0 0 40px ${feature.glowColor}`,
+                  }}
+                />
+
+                {/* 3D light reflection */}
+                <div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%, rgba(0,0,0,0.03) 100%)',
+                  }}
+                />
+
+                <div className="relative" style={{ transformStyle: 'preserve-3d' }}>
                   <motion.div
-                    whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                    whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
                     transition={{ duration: 0.5 }}
-                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-md transition-all duration-300`}
+                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-lg transition-shadow duration-300`}
+                    style={{ transform: 'translateZ(30px)' }}
                   >
                     <Icon className={`h-7 w-7 ${feature.iconColor}`} />
                   </motion.div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{feature.description}</p>
+                  <h3
+                    className="text-lg font-bold text-gray-900 mb-2"
+                    style={{ transform: 'translateZ(20px)' }}
+                  >
+                    {feature.title}
+                  </h3>
+                  <p
+                    className="text-sm text-gray-600 leading-relaxed"
+                    style={{ transform: 'translateZ(10px)' }}
+                  >
+                    {feature.description}
+                  </p>
                 </div>
               </motion.div>
             );

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Star, Plus } from 'lucide-react';
+import { Star, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,8 +22,14 @@ const containerVariants = {
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 60, scale: 0.9 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 60, scale: 0.9, rotateX: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotateX: 0,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
 export default function ProductCatalog() {
@@ -38,7 +44,11 @@ export default function ProductCatalog() {
   };
 
   return (
-    <section id="product-catalog" className="py-20 sm:py-28 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+    <section
+      id="product-catalog"
+      className="py-20 sm:py-28 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden"
+      style={{ perspective: '1200px' }}
+    >
       {/* Decorative blobs */}
       <div className="absolute top-20 right-0 w-80 h-80 bg-orange-100/30 rounded-full blur-[120px]" />
       <div className="absolute bottom-20 left-0 w-96 h-96 bg-green-100/30 rounded-full blur-[120px]" />
@@ -62,7 +72,8 @@ export default function ProductCatalog() {
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
             Pilihan Rasa{' '}
             <span>
-              <span className="text-green-600">Fresh</span><span className="text-orange-500">Up!</span>
+              <span className="text-green-600">Fresh</span>
+              <span className="text-orange-500">Up!</span>
             </span>
           </h2>
           <p className="text-gray-500 text-lg">Temukan varian favorit Anda</p>
@@ -80,11 +91,16 @@ export default function ProductCatalog() {
             return (
               <motion.div key={product.id} variants={cardVariants}>
                 <motion.div
-                  whileHover={{ y: -12 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  whileHover={{
+                    y: -16,
+                    rotateY: 3,
+                    rotateX: 2,
+                    transition: { type: 'spring', stiffness: 300, damping: 20 },
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
                 >
                   <Card
-                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl bg-white"
+                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-shadow duration-500 rounded-3xl bg-white"
                     onClick={() => selectProduct(product)}
                   >
                     <CardContent className="p-0">
@@ -93,20 +109,31 @@ export default function ProductCatalog() {
                         className="relative h-72 sm:h-80 flex items-center justify-center overflow-hidden"
                         style={{
                           background: `linear-gradient(135deg, ${product.colorFrom}25, ${product.colorTo}45)`,
+                          transformStyle: 'preserve-3d',
                         }}
                       >
-                        {/* Animated background circles */}
+                        {/* Animated background circles with 3D depth */}
                         <motion.div
                           animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
                           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                           className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full"
-                          style={{ backgroundColor: product.colorFrom }}
+                          style={{ backgroundColor: product.colorFrom, transform: 'translateZ(-10px)' }}
                         />
                         <motion.div
                           animate={{ scale: [1, 1.3, 1], opacity: [0.05, 0.15, 0.05] }}
                           transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
                           className="absolute -top-8 -left-8 w-36 h-36 rounded-full"
-                          style={{ backgroundColor: product.colorTo }}
+                          style={{ backgroundColor: product.colorTo, transform: 'translateZ(-5px)' }}
+                        />
+
+                        {/* 3D light reflection */}
+                        <div
+                          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                          style={{
+                            background:
+                              'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%, rgba(0,0,0,0.05) 100%)',
+                            transform: 'translateZ(5px)',
+                          }}
                         />
 
                         {/* Badge */}
@@ -115,6 +142,7 @@ export default function ProductCatalog() {
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             className="absolute top-5 left-5 z-10"
+                            style={{ transform: 'translateZ(30px)' }}
                           >
                             <Badge className={`${badge.bg} ${badge.text} text-xs font-bold px-4 py-1.5 shadow-lg ${badge.glow} rounded-full`}>
                               {product.badge}
@@ -122,11 +150,12 @@ export default function ProductCatalog() {
                           </motion.div>
                         )}
 
-                        {/* Product Image */}
+                        {/* Product Image with 3D hover */}
                         <motion.div
                           whileHover={{ scale: 1.15, rotate: -2 }}
                           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
                           className="relative w-36 h-60 sm:w-40 sm:h-68"
+                          style={{ transform: 'translateZ(40px)' }}
                         >
                           <Image
                             src={product.image}
@@ -137,7 +166,10 @@ export default function ProductCatalog() {
                         </motion.div>
 
                         {/* Quick add overlay */}
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent h-20 flex items-end justify-center pb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div
+                          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent h-20 flex items-end justify-center pb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                          style={{ transform: 'translateZ(20px)' }}
+                        >
                           <motion.div whileTap={{ scale: 0.9 }}>
                             <Button
                               size="sm"
@@ -152,7 +184,7 @@ export default function ProductCatalog() {
                       </div>
 
                       {/* Product Info */}
-                      <div className="p-6">
+                      <div className="p-6" style={{ transform: 'translateZ(15px)' }}>
                         <div className="flex items-center gap-1 mb-3">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <motion.div
