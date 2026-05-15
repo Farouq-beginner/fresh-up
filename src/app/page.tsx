@@ -10,6 +10,7 @@ import ProductDetail from '@/components/product-detail';
 import CartDrawer from '@/components/cart-drawer';
 import CheckoutView from '@/components/checkout-view';
 import OrderHistory from '@/components/order-history';
+import AboutUs from '@/components/about-us';
 import Footer from '@/components/footer';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, ArrowUp } from 'lucide-react';
@@ -147,6 +148,12 @@ export default function HomePage() {
           {view === 'orders' && (
             <motion.div key="orders" {...pageTransition}>
               <OrderHistory />
+            </motion.div>
+          )}
+
+          {view === 'about' && (
+            <motion.div key="about" {...pageTransition}>
+              <AboutUs />
             </motion.div>
           )}
         </AnimatePresence>

@@ -3,21 +3,36 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
+import { useAppStore } from '@/lib/store';
 
 export default function Footer() {
+  const { setView, selectProduct } = useAppStore();
+
   const openWhatsApp = () => {
     const msg = encodeURIComponent('Halo FreshUp! Saya ingin bertanya tentang produk FreshUp.');
     window.open(`https://wa.me/6281234567890?text=${msg}`, '_blank');
   };
 
   const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      const headerOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-    }
+    selectProduct(null);
+    setView('home');
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          const headerOffset = 80;
+          const elementPosition = el.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      }, 400);
+    });
+  };
+
+  const goToAbout = () => {
+    selectProduct(null);
+    setView('about');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -85,9 +100,12 @@ export default function Footer() {
                 </li>
               ))}
               <li>
-                <a href="#" className="text-sm hover:text-green-400 transition-colors inline-block">
+                <button
+                  onClick={goToAbout}
+                  className="text-sm hover:text-green-400 transition-colors duration-200 hover:translate-x-1 inline-block"
+                >
                   Tentang Kami
-                </a>
+                </button>
               </li>
             </ul>
           </div>
@@ -133,15 +151,15 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-sm">
                 <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-green-400" />
-                <span>Jl. Buah Segar No. 123, Jakarta Selatan</span>
+                <span>Universitas Negeri Surabaya, Kampus Ketintang, Jl. Ketintang, Gayungan, Surabaya</span>
               </li>
               <li className="flex items-center gap-3 text-sm">
                 <Phone className="h-4 w-4 shrink-0 text-green-400" />
-                <span>021-1234-5678</span>
+                <span>031-8296-427</span>
               </li>
               <li className="flex items-center gap-3 text-sm">
                 <Mail className="h-4 w-4 shrink-0 text-green-400" />
-                <span>hello@freshup.id</span>
+                <span>hello@freshup-unesa.id</span>
               </li>
               <li>
                 <button

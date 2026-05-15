@@ -45,7 +45,7 @@ export interface OrderItem {
   product: Product;
 }
 
-export type AppView = 'home' | 'product' | 'checkout' | 'orders';
+export type AppView = 'home' | 'product' | 'checkout' | 'orders' | 'about';
 
 export const PRODUCTS: Product[] = [
   {
