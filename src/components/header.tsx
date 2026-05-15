@@ -83,6 +83,21 @@ export default function Header() {
     }
   };
 
+  // Dedicated logo click handler - always returns to home from any page
+  const handleLogoClick = () => {
+    setMobileMenuOpen(false);
+    if (view === 'home') {
+      // Already on home, just scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      // Navigate back to home from any other page
+      selectProduct(null);
+      setView('home');
+      // Scroll to top immediately
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleNavClick = (section: string) => {
     setMobileMenuOpen(false);
 
@@ -98,7 +113,7 @@ export default function Header() {
       setView('home');
       // Wait for view transition then scroll
       requestAnimationFrame(() => {
-        setTimeout(() => scrollToSection(section), 350);
+        setTimeout(() => scrollToSection(section), 400);
       });
     } else {
       scrollToSection(section);
@@ -122,7 +137,7 @@ export default function Header() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => handleNavClick('home-carousel')}
+            onClick={handleLogoClick}
             className="flex items-center gap-2.5"
           >
             <div className="w-9 h-9 rounded-xl flex items-center justify-center">
@@ -210,7 +225,7 @@ export default function Header() {
               <SheetContent side="left" className="w-80 p-0">
                 <div className="bg-gradient-to-b from-green-600 to-emerald-700 p-6">
                   <SheetHeader>
-                    <SheetTitle className="flex items-center gap-3">
+                    <SheetTitle className="flex items-center gap-3 cursor-pointer" onClick={handleLogoClick}>
                       <div className="w-10 h-10 rounded-xl flex items-center justify-center">
                         <Image
                           src="/products/logo-no-bg.png"
