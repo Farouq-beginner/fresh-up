@@ -155,31 +155,57 @@ export default function Header() {
           </motion.button>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1 p-1 bg-gray-50/80 rounded-2xl border border-gray-100/80">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = view === 'home' && link.section === activeSection;
+              const isPesanan = link.section === '';
+              const isOrdersActive = view === 'orders' && isPesanan;
+              const active = isActive || isOrdersActive;
               return (
                 <motion.button
                   key={link.label}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => handleNavClick(link.section)}
-                  className={`relative flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-300 ${
-                    isActive
-                      ? 'text-green-700 bg-green-50'
-                      : 'text-gray-500 hover:text-green-600 hover:bg-green-50/80'
+                  className={`relative flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-500 ease-out ${
+                    active
+                      ? 'text-green-700 bg-white shadow-md shadow-green-100/50'
+                      : 'text-gray-500 hover:text-green-600 hover:bg-white/60'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  {link.label}
-                  {isActive && (
+                  {/* Glass background for active state */}
+                  {active && (
                     <motion.div
-                      layoutId="activeNav"
-                      className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 rounded-xl border border-green-200/50"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.7)',
+                        backdropFilter: 'blur(8px)',
+                        WebkitBackdropFilter: 'blur(8px)',
+                      }}
+                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     />
                   )}
+                  {/* Active dot indicator */}
+                  {active && (
+                    <motion.div
+                      layoutId="activeNavDot"
+                      className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"
+                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                    />
+                  )}
+                  <motion.span
+                    animate={{ 
+                      scale: active ? 1.1 : 1,
+                      rotate: active ? [0, -10, 10, 0] : 0,
+                    }}
+                    transition={{ duration: 0.4 }}
+                    className="relative z-10"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </motion.span>
+                  <span className="relative z-10">{link.label}</span>
                 </motion.button>
               );
             })}
@@ -245,19 +271,48 @@ export default function Header() {
                 <div className="flex flex-col gap-1 p-4">
                   {navLinks.map((link, i) => {
                     const Icon = link.icon;
+                    const isPesanan = link.section === '';
+                    const isOrdersActive = view === 'orders' && isPesanan;
+                    const isActive = (view === 'home' && link.section === activeSection) || isOrdersActive;
                     return (
                       <motion.button
                         key={link.label}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.08 }}
+                        transition={{ delay: i * 0.08, type: 'spring', stiffness: 200, damping: 20 }}
                         onClick={() => handleNavClick(link.section)}
-                        className="flex items-center gap-3 px-4 py-3.5 text-left text-base font-medium text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-xl transition-all duration-200"
+                        className={`relative flex items-center gap-3 px-4 py-3.5 text-left text-base font-medium rounded-xl transition-all duration-300 ${
+                          isActive
+                            ? 'text-green-700 bg-green-50 shadow-sm'
+                            : 'text-gray-700 hover:text-green-600 hover:bg-green-50/80'
+                        }`}
                       >
-                        <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
-                          <Icon className="h-4 w-4 text-green-600" />
+                        {/* Glass active indicator for mobile */}
+                        {isActive && (
+                          <motion.div
+                            layoutId="mobileActiveNav"
+                            className="absolute inset-0 rounded-xl border border-green-200/40"
+                            style={{
+                              background: 'rgba(255, 255, 255, 0.5)',
+                              backdropFilter: 'blur(4px)',
+                              WebkitBackdropFilter: 'blur(4px)',
+                            }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                          />
+                        )}
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center relative z-10 ${
+                          isActive ? 'bg-green-100' : 'bg-green-50'
+                        }`}>
+                          <Icon className={`h-4 w-4 ${isActive ? 'text-green-700' : 'text-green-600'}`} />
                         </div>
-                        {link.label}
+                        <span className="relative z-10">{link.label}</span>
+                        {isActive && (
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="ml-auto w-2 h-2 rounded-full bg-green-500 relative z-10"
+                          />
+                        )}
                       </motion.button>
                     );
                   })}

@@ -131,8 +131,26 @@ export default function FeaturesSection() {
                   transition: { type: 'spring', stiffness: 300, damping: 20 },
                 }}
                 style={{ transformStyle: 'preserve-3d' }}
-                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-shadow duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
+                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
               >
+                {/* Glass overlay on hover */}
+                <div
+                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none z-10"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    backdropFilter: 'blur(3px)',
+                    WebkitBackdropFilter: 'blur(3px)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.03)',
+                  }}
+                />
+                {/* Glass shine streak on hover */}
+                <div
+                  className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none z-10"
+                  style={{
+                    background: 'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.22) 44%, rgba(255,255,255,0.38) 50%, rgba(255,255,255,0.22) 56%, transparent 62%)',
+                  }}
+                />
                 {/* 3D glow effect on hover */}
                 <div
                   className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
@@ -141,12 +159,12 @@ export default function FeaturesSection() {
                   }}
                 />
 
-                {/* 3D light reflection */}
+                {/* Glass top reflection */}
                 <div
                   className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"
                   style={{
                     background:
-                      'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%, rgba(0,0,0,0.03) 100%)',
+                      'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
                   }}
                 />
 

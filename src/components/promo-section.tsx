@@ -122,12 +122,30 @@ export default function PromoSection() {
                 style={{ transformStyle: 'preserve-3d' }}
                 className={`group relative bg-gradient-to-br ${promo.bgGradient} rounded-3xl p-8 border ${promo.borderColor} cursor-pointer overflow-hidden`}
               >
-                {/* 3D light reflection effect */}
+                {/* Glass overlay on hover */}
+                <div
+                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none z-10"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.12)',
+                    backdropFilter: 'blur(4px)',
+                    WebkitBackdropFilter: 'blur(4px)',
+                    border: '1px solid rgba(255, 255, 255, 0.35)',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.03)',
+                  }}
+                />
+                {/* Glass shine streak on hover */}
+                <div
+                  className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none z-10"
+                  style={{
+                    background: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.25) 42%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.25) 58%, transparent 65%)',
+                  }}
+                />
+                {/* Glass top reflection effect */}
                 <div
                   className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"
                   style={{
                     background:
-                      'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, rgba(0,0,0,0.05) 100%)',
+                      'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
                   }}
                 />
 

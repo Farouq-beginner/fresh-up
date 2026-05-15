@@ -100,10 +100,27 @@ export default function ProductCatalog() {
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   <Card
-                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-shadow duration-500 rounded-3xl bg-white"
+                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl bg-white relative"
                     onClick={() => selectProduct(product)}
                   >
-                    <CardContent className="p-0">
+                    {/* Glass overlay on hover */}
+                    <div className="absolute inset-0 z-20 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        backdropFilter: 'blur(2px)',
+                        WebkitBackdropFilter: 'blur(2px)',
+                        border: '1px solid rgba(255, 255, 255, 0.3)',
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.05)',
+                      }}
+                    />
+                    {/* Glass shine streak */}
+                    <div className="absolute inset-0 z-20 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none"
+                      style={{
+                        background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.2) 55%, transparent 60%)',
+                        transform: 'translateX(-100%)',
+                      }}
+                    />
+                    <CardContent className="p-0 relative z-10">
                       {/* Product Image Area */}
                       <div
                         className="relative h-72 sm:h-80 flex items-center justify-center overflow-hidden"
@@ -126,13 +143,14 @@ export default function ProductCatalog() {
                           style={{ backgroundColor: product.colorTo, transform: 'translateZ(-5px)' }}
                         />
 
-                        {/* 3D light reflection */}
+                        {/* Glass top reflection on hover */}
                         <div
                           className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                           style={{
                             background:
-                              'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%, rgba(0,0,0,0.05) 100%)',
+                              'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.08) 30%, transparent 60%)',
                             transform: 'translateZ(5px)',
+                            backdropFilter: 'blur(1px)',
                           }}
                         />
 
