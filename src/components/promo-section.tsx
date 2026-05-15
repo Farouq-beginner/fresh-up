@@ -114,69 +114,70 @@ export default function PromoSection() {
                 variants={itemVariants}
                 whileHover={{
                   y: -12,
-                  rotateY: 5,
-                  rotateX: 5,
                   scale: 1.03,
                   transition: { type: 'spring', stiffness: 300, damping: 20 },
                 }}
-                style={{ transformStyle: 'preserve-3d' }}
-                className={`group relative bg-gradient-to-br ${promo.bgGradient} rounded-3xl p-8 border ${promo.borderColor} cursor-pointer overflow-hidden`}
+                className={`group relative bg-gradient-to-br ${promo.bgGradient} rounded-3xl border ${promo.borderColor} cursor-pointer overflow-hidden hover:shadow-xl transition-shadow duration-500`}
               >
-                {/* Glass overlay on hover */}
-                <div
-                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none z-10"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.12)',
-                    backdropFilter: 'blur(4px)',
-                    WebkitBackdropFilter: 'blur(4px)',
-                    border: '1px solid rgba(255, 255, 255, 0.35)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.03)',
-                  }}
-                />
-                {/* Glass shine streak on hover */}
-                <div
-                  className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none z-10"
-                  style={{
-                    background: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.25) 42%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.25) 58%, transparent 65%)',
-                  }}
-                />
-                {/* Glass top reflection effect */}
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
-                  }}
-                />
+                {/* Top visual area with glass effect on hover */}
+                <div className="relative h-36 flex items-center justify-center overflow-hidden">
+                  {/* Background gradient pattern */}
+                  <div className={`absolute inset-0 bg-gradient-to-br ${promo.gradient} opacity-20`} />
+                  
+                  {/* Decorative circles */}
+                  <div
+                    className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full opacity-20 group-hover:opacity-30 transition-opacity duration-500"
+                    style={{ backgroundColor: i === 0 ? '#FF9A3C' : i === 1 ? '#22C55E' : '#FF4D6D' }}
+                  />
+                  <div
+                    className="absolute -top-4 -left-4 w-20 h-20 rounded-full opacity-15 group-hover:opacity-25 transition-opacity duration-500"
+                    style={{ backgroundColor: i === 0 ? '#FFD93D' : i === 1 ? '#34D399' : '#FF8FA3' }}
+                  />
 
-                {/* 3D shadow on hover */}
-                <div
-                  className={`absolute -inset-1 rounded-3xl bg-gradient-to-br ${promo.gradient} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`}
-                />
+                  {/* Glass effect on hover - only on image area */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.15)',
+                      backdropFilter: 'blur(4px)',
+                      WebkitBackdropFilter: 'blur(4px)',
+                      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.05)',
+                    }}
+                  />
+                  {/* Glass shine sweep on hover */}
+                  <div
+                    className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.3) 44%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.3) 56%, transparent 65%)',
+                    }}
+                  />
+                  {/* Glass top reflection */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
+                    }}
+                  />
 
-                {/* Floating badge */}
-                <motion.div
-                  animate={{ y: [0, -6, 0], rotate: [0, 3, -3, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
-                  className="absolute -top-3 -right-3 text-4xl sm:text-5xl pointer-events-none select-none"
-                  style={{ transform: 'translateZ(30px)' }}
-                >
-                  {promo.emoji}
-                </motion.div>
+                  {/* Floating emoji badge */}
+                  <motion.div
+                    animate={{ y: [0, -6, 0], rotate: [0, 3, -3, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+                    className="relative z-10 text-5xl sm:text-6xl"
+                  >
+                    {promo.emoji}
+                  </motion.div>
+                </div>
 
-                {/* Content */}
-                <div className="relative" style={{ transform: 'translateZ(20px)' }}>
+                {/* Content - clean, no glass */}
+                <div className="relative p-8">
                   <div
                     className={`w-14 h-14 rounded-2xl ${promo.iconBg} flex items-center justify-center mb-5 shadow-lg ${promo.shadowColor} group-hover:shadow-xl transition-shadow duration-300`}
-                    style={{ transform: 'translateZ(40px)' }}
                   >
                     <Icon className={`h-7 w-7 ${promo.iconColor}`} />
                   </div>
 
-                  <h3
-                    className="text-xl sm:text-2xl font-black text-gray-900 mb-3"
-                    style={{ transform: 'translateZ(25px)' }}
-                  >
+                  <h3 className="text-xl sm:text-2xl font-black text-gray-900 mb-3">
                     {promo.title}
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed mb-5">{promo.description}</p>
@@ -186,28 +187,11 @@ export default function PromoSection() {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     className={`inline-flex items-center gap-2 bg-gradient-to-r ${promo.gradient} text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg ${promo.shadowColor} hover:shadow-xl transition-shadow duration-300`}
-                    style={{ transform: 'translateZ(35px)' }}
                   >
                     <Zap className="h-4 w-4" />
                     Klaim Sekarang
                   </motion.button>
                 </div>
-
-                {/* Decorative 3D shapes */}
-                <div
-                  className="absolute -bottom-6 -right-6 w-24 h-24 rounded-full opacity-10 group-hover:opacity-20 transition-opacity duration-500"
-                  style={{
-                    background: `linear-gradient(135deg, ${i === 0 ? '#FF9A3C' : i === 1 ? '#22C55E' : '#FF4D6D'}, transparent)`,
-                    transform: 'translateZ(10px)',
-                  }}
-                />
-                <div
-                  className="absolute -top-4 -left-4 w-16 h-16 rounded-full opacity-10 group-hover:opacity-20 transition-opacity duration-500"
-                  style={{
-                    background: `linear-gradient(315deg, ${i === 0 ? '#FFD93D' : i === 1 ? '#34D399' : '#FF8FA3'}, transparent)`,
-                    transform: 'translateZ(10px)',
-                  }}
-                />
               </motion.div>
             );
           })}

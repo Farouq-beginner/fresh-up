@@ -100,28 +100,11 @@ export default function ProductCatalog() {
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   <Card
-                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl bg-white relative"
+                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl bg-white"
                     onClick={() => selectProduct(product)}
                   >
-                    {/* Glass overlay on hover */}
-                    <div className="absolute inset-0 z-20 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        backdropFilter: 'blur(2px)',
-                        WebkitBackdropFilter: 'blur(2px)',
-                        border: '1px solid rgba(255, 255, 255, 0.3)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.05)',
-                      }}
-                    />
-                    {/* Glass shine streak */}
-                    <div className="absolute inset-0 z-20 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none"
-                      style={{
-                        background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.2) 55%, transparent 60%)',
-                        transform: 'translateX(-100%)',
-                      }}
-                    />
-                    <CardContent className="p-0 relative z-10">
-                      {/* Product Image Area */}
+                    <CardContent className="p-0">
+                      {/* Product Image Area - with glass hover effect */}
                       <div
                         className="relative h-72 sm:h-80 flex items-center justify-center overflow-hidden"
                         style={{
@@ -129,51 +112,61 @@ export default function ProductCatalog() {
                           transformStyle: 'preserve-3d',
                         }}
                       >
-                        {/* Animated background circles with 3D depth */}
+                        {/* Animated background circles */}
                         <motion.div
                           animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
                           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                           className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full"
-                          style={{ backgroundColor: product.colorFrom, transform: 'translateZ(-10px)' }}
+                          style={{ backgroundColor: product.colorFrom }}
                         />
                         <motion.div
                           animate={{ scale: [1, 1.3, 1], opacity: [0.05, 0.15, 0.05] }}
                           transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
                           className="absolute -top-8 -left-8 w-36 h-36 rounded-full"
-                          style={{ backgroundColor: product.colorTo, transform: 'translateZ(-5px)' }}
+                          style={{ backgroundColor: product.colorTo }}
                         />
 
+                        {/* Glass effect on hover - ONLY on image area */}
+                        <div
+                          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.12)',
+                            backdropFilter: 'blur(4px)',
+                            WebkitBackdropFilter: 'blur(4px)',
+                            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.05)',
+                          }}
+                        />
+                        {/* Glass shine sweep on hover */}
+                        <div
+                          className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none"
+                          style={{
+                            background: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.3) 44%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.3) 56%, transparent 65%)',
+                          }}
+                        />
                         {/* Glass top reflection on hover */}
                         <div
-                          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                           style={{
-                            background:
-                              'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.08) 30%, transparent 60%)',
-                            transform: 'translateZ(5px)',
-                            backdropFilter: 'blur(1px)',
+                            background: 'linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
                           }}
                         />
 
                         {/* Badge */}
                         {product.badge && (
-                          <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
+                          <div
                             className="absolute top-5 left-5 z-10"
-                            style={{ transform: 'translateZ(30px)' }}
                           >
                             <Badge className={`${badge.bg} ${badge.text} text-xs font-bold px-4 py-1.5 shadow-lg ${badge.glow} rounded-full`}>
                               {product.badge}
                             </Badge>
-                          </motion.div>
+                          </div>
                         )}
 
-                        {/* Product Image with 3D hover */}
+                        {/* Product Image */}
                         <motion.div
-                          whileHover={{ scale: 1.15, rotate: -2 }}
+                          whileHover={{ scale: 1.1 }}
                           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                          className="relative w-36 h-60 sm:w-40 sm:h-68"
-                          style={{ transform: 'translateZ(40px)' }}
+                          className="relative w-36 h-60 sm:w-40 sm:h-68 z-10"
                         >
                           <Image
                             src={product.image}
@@ -185,8 +178,7 @@ export default function ProductCatalog() {
 
                         {/* Quick add overlay */}
                         <div
-                          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent h-20 flex items-end justify-center pb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                          style={{ transform: 'translateZ(20px)' }}
+                          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/30 to-transparent h-20 flex items-end justify-center pb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
                         >
                           <motion.div whileTap={{ scale: 0.9 }}>
                             <Button
@@ -201,8 +193,8 @@ export default function ProductCatalog() {
                         </div>
                       </div>
 
-                      {/* Product Info */}
-                      <div className="p-6" style={{ transform: 'translateZ(15px)' }}>
+                      {/* Product Info - clean, no glass */}
+                      <div className="p-6 bg-white">
                         <div className="flex items-center gap-1 mb-3">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <motion.div

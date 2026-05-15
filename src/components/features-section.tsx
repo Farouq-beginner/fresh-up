@@ -125,68 +125,61 @@ export default function FeaturesSection() {
                 variants={itemVariants}
                 whileHover={{
                   y: -10,
-                  rotateY: 5,
-                  rotateX: 3,
                   scale: 1.04,
                   transition: { type: 'spring', stiffness: 300, damping: 20 },
                 }}
-                style={{ transformStyle: 'preserve-3d' }}
-                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-7 text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
+                className={`group relative bg-gradient-to-br ${feature.gradient} rounded-3xl text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
               >
-                {/* Glass overlay on hover */}
-                <div
-                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none z-10"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    backdropFilter: 'blur(3px)',
-                    WebkitBackdropFilter: 'blur(3px)',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.03)',
-                  }}
-                />
-                {/* Glass shine streak on hover */}
-                <div
-                  className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none z-10"
-                  style={{
-                    background: 'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.22) 44%, rgba(255,255,255,0.38) 50%, rgba(255,255,255,0.22) 56%, transparent 62%)',
-                  }}
-                />
-                {/* 3D glow effect on hover */}
-                <div
-                  className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    boxShadow: `inset 0 0 60px ${feature.glowColor}, 0 0 40px ${feature.glowColor}`,
-                  }}
-                />
+                {/* Top icon area with glass effect on hover */}
+                <div className="relative h-28 flex items-center justify-center overflow-hidden">
+                  {/* Background glow */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      boxShadow: `inset 0 0 60px ${feature.glowColor}`,
+                    }}
+                  />
+                  {/* Glass effect on hover - only on icon area */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.12)',
+                      backdropFilter: 'blur(3px)',
+                      WebkitBackdropFilter: 'blur(3px)',
+                      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.05)',
+                    }}
+                  />
+                  {/* Glass shine sweep on hover */}
+                  <div
+                    className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.25) 44%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.25) 56%, transparent 62%)',
+                    }}
+                  />
+                  {/* Glass top reflection */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
+                    }}
+                  />
 
-                {/* Glass top reflection */}
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 25%, transparent 50%)',
-                  }}
-                />
-
-                <div className="relative" style={{ transformStyle: 'preserve-3d' }}>
+                  {/* Icon */}
                   <motion.div
                     whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
                     transition={{ duration: 0.5 }}
-                    className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-lg transition-shadow duration-300`}
-                    style={{ transform: 'translateZ(30px)' }}
+                    className={`relative z-10 w-16 h-16 flex items-center justify-center rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-lg transition-shadow duration-300`}
                   >
                     <Icon className={`h-7 w-7 ${feature.iconColor}`} />
                   </motion.div>
-                  <h3
-                    className="text-lg font-bold text-gray-900 mb-2"
-                    style={{ transform: 'translateZ(20px)' }}
-                  >
+                </div>
+
+                {/* Text - clean, no glass */}
+                <div className="p-5 pt-2">
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">
                     {feature.title}
                   </h3>
-                  <p
-                    className="text-sm text-gray-600 leading-relaxed"
-                    style={{ transform: 'translateZ(10px)' }}
-                  >
+                  <p className="text-sm text-gray-600 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
