@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { ShoppingBag, Menu, Home, ShoppingBagIcon, Tag, ClipboardList } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,8 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const navInProgressRef = useRef(false);
+  const pendingScrollRef = useRef<string | null>(null);
+  const scrollPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -37,15 +39,78 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Track active section
+  // Poll for element and scroll when found
+  const pollAndScroll = useCallback((sectionId: string) => {
+    if (scrollPollRef.current) {
+      clearInterval(scrollPollRef.current);
+      scrollPollRef.current = null;
+    }
+
+    let attempts = 0;
+    const maxAttempts = 30; // 3 seconds max
+
+    scrollPollRef.current = setInterval(() => {
+      attempts++;
+
+      if (sectionId === 'home-carousel' || sectionId === 'top') {
+        // For Beranda, just scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        clearInterval(scrollPollRef.current!);
+        scrollPollRef.current = null;
+        pendingScrollRef.current = null;
+        // Release nav lock after scroll
+        setTimeout(() => { navInProgressRef.current = false; }, 600);
+        return;
+      }
+
+      const el = document.getElementById(sectionId);
+      if (el) {
+        const headerOffset = 80;
+        const elementPosition = el.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        clearInterval(scrollPollRef.current!);
+        scrollPollRef.current = null;
+        pendingScrollRef.current = null;
+        // Release nav lock after scroll
+        setTimeout(() => { navInProgressRef.current = false; }, 600);
+      } else if (attempts >= maxAttempts) {
+        // Fallback: scroll to top if element not found
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        clearInterval(scrollPollRef.current!);
+        scrollPollRef.current = null;
+        pendingScrollRef.current = null;
+        setActiveSection('top');
+        setTimeout(() => { navInProgressRef.current = false; }, 600);
+      }
+    }, 100);
+  }, []);
+
+  // Resume pending scroll when view changes to home
+  useEffect(() => {
+    if (view === 'home' && pendingScrollRef.current) {
+      const section = pendingScrollRef.current;
+      // Small delay to let React render the DOM
+      setTimeout(() => pollAndScroll(section), 50);
+    }
+  }, [view, pollAndScroll]);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (scrollPollRef.current) {
+        clearInterval(scrollPollRef.current);
+      }
+    };
+  }, []);
+
+  // Track active section with IntersectionObserver
   useEffect(() => {
     if (view !== 'home') return;
 
-    // Delay observer setup to avoid race conditions after view switch
     const setupDelay = setTimeout(() => {
       const observer = new IntersectionObserver(
         (entries) => {
-          // Skip observer updates while a navigation click is in progress
           if (navInProgressRef.current) return;
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -59,7 +124,6 @@ export default function Header() {
       const sections = document.querySelectorAll('section[id]');
       sections.forEach((s) => observer.observe(s));
 
-      // Track if at top
       const onScroll = () => {
         if (navInProgressRef.current) return;
         if (window.scrollY < 100) {
@@ -68,9 +132,8 @@ export default function Header() {
       };
       window.addEventListener('scroll', onScroll, { passive: true });
 
-      // Store cleanup on the timeout so we can clean it up
       observerRef.current = { observer, onScroll };
-    }, 100);
+    }, 200);
 
     const observerRef: { current: { observer: IntersectionObserver; onScroll: () => void } | null } = { current: null };
 
@@ -83,59 +146,51 @@ export default function Header() {
     };
   }, [view]);
 
-  const scrollToSection = (sectionId: string) => {
-    if (sectionId === 'top' || sectionId === 'home-carousel') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById(sectionId);
-    if (el) {
-      const headerOffset = 80;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  // Dedicated logo click handler - always returns to home from any page
+  // Dedicated logo click handler
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
     navInProgressRef.current = true;
     setActiveSection('top');
+    pendingScrollRef.current = null;
+
+    // Clear any existing polling
+    if (scrollPollRef.current) {
+      clearInterval(scrollPollRef.current);
+      scrollPollRef.current = null;
+    }
+
     if (view === 'home') {
-      // Already on home, just scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(() => { navInProgressRef.current = false; }, 600);
     } else {
-      // Navigate back to home from any other page
       selectProduct(null);
       setView('home');
-      // Scroll to top immediately
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          setTimeout(() => { navInProgressRef.current = false; }, 600);
-        }, 400);
-      });
+      pendingScrollRef.current = 'home-carousel';
+      // The useEffect watching view will pick up pendingScrollRef and pollAndScroll
     }
   };
 
   const handleNavClick = (section: string) => {
     setMobileMenuOpen(false);
-
-    // Prevent IntersectionObserver from overriding during navigation
     navInProgressRef.current = true;
+
+    // Clear any existing polling
+    if (scrollPollRef.current) {
+      clearInterval(scrollPollRef.current);
+      scrollPollRef.current = null;
+    }
 
     if (section === '') {
       // Pesanan
+      setActiveSection('top');
+      pendingScrollRef.current = null;
       setView('orders');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       navInProgressRef.current = false;
       return;
     }
 
+    // Set active section immediately for visual feedback
     if (section === 'home-carousel') {
       setActiveSection('top');
     } else {
@@ -143,25 +198,14 @@ export default function Header() {
     }
 
     if (view !== 'home') {
+      // Need to switch to home first, then scroll after sections render
       selectProduct(null);
       setView('home');
-      // Wait for view transition then scroll
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          scrollToSection(section);
-          // Release navigation lock after scroll completes
-          setTimeout(() => {
-            navInProgressRef.current = false;
-          }, 600);
-        }, 400);
-      });
+      pendingScrollRef.current = section;
+      // The useEffect watching view will pick up pendingScrollRef and pollAndScroll
     } else {
-      // Already on home, just scroll
-      scrollToSection(section);
-      // Release navigation lock after scroll completes
-      setTimeout(() => {
-        navInProgressRef.current = false;
-      }, 600);
+      // Already on home, scroll immediately
+      pollAndScroll(section);
     }
   };
 
@@ -203,7 +247,6 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-1 p-1 bg-gray-50/80 rounded-2xl border border-gray-100/80">
             {navLinks.map((link) => {
               const Icon = link.icon;
-              // Beranda is active when at top (activeSection === 'top') or when its section matches
               const isBerandaActive = link.section === 'home-carousel' && (activeSection === 'top' || activeSection === 'home-carousel');
               const isActive = view === 'home' && (isBerandaActive || (link.section !== 'home-carousel' && link.section === activeSection));
               const isPesanan = link.section === '';
