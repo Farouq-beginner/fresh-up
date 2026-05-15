@@ -86,6 +86,7 @@ export default function Header() {
   // Dedicated logo click handler - always returns to home from any page
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
+    setActiveSection('top');
     if (view === 'home') {
       // Already on home, just scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -111,11 +112,19 @@ export default function Header() {
     if (view !== 'home') {
       selectProduct(null);
       setView('home');
+      // Reset active section when navigating back to home
+      if (section === 'home-carousel') {
+        setActiveSection('top');
+      }
       // Wait for view transition then scroll
       requestAnimationFrame(() => {
         setTimeout(() => scrollToSection(section), 400);
       });
     } else {
+      // Already on home, just scroll
+      if (section === 'home-carousel') {
+        setActiveSection('top');
+      }
       scrollToSection(section);
     }
   };
@@ -158,7 +167,9 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-1 p-1 bg-gray-50/80 rounded-2xl border border-gray-100/80">
             {navLinks.map((link) => {
               const Icon = link.icon;
-              const isActive = view === 'home' && link.section === activeSection;
+              // Beranda is active when at top (activeSection === 'top') or when its section matches
+              const isBerandaActive = link.section === 'home-carousel' && (activeSection === 'top' || activeSection === 'home-carousel');
+              const isActive = view === 'home' && (isBerandaActive || (link.section !== 'home-carousel' && link.section === activeSection));
               const isPesanan = link.section === '';
               const isOrdersActive = view === 'orders' && isPesanan;
               const active = isActive || isOrdersActive;
@@ -272,8 +283,10 @@ export default function Header() {
                   {navLinks.map((link, i) => {
                     const Icon = link.icon;
                     const isPesanan = link.section === '';
+                    const isBerandaActive = link.section === 'home-carousel' && (activeSection === 'top' || activeSection === 'home-carousel');
+                    const isSectionActive = view === 'home' && (isBerandaActive || (link.section !== 'home-carousel' && link.section === activeSection));
                     const isOrdersActive = view === 'orders' && isPesanan;
-                    const isActive = (view === 'home' && link.section === activeSection) || isOrdersActive;
+                    const isActive = isSectionActive || isOrdersActive;
                     return (
                       <motion.button
                         key={link.label}
