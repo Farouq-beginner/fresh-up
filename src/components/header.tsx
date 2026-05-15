@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { ShoppingBag, Menu, Home, ShoppingBagIcon, Tag, ClipboardList } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +29,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
+  const navInProgressRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -39,31 +40,46 @@ export default function Header() {
   // Track active section
   useEffect(() => {
     if (view !== 'home') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-80px 0px -50% 0px', threshold: 0 }
-    );
 
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach((s) => observer.observe(s));
+    // Delay observer setup to avoid race conditions after view switch
+    const setupDelay = setTimeout(() => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          // Skip observer updates while a navigation click is in progress
+          if (navInProgressRef.current) return;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActiveSection(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: '-80px 0px -50% 0px', threshold: 0 }
+      );
 
-    // Track if at top
-    const onScroll = () => {
-      if (window.scrollY < 100) {
-        setActiveSection('top');
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
+      const sections = document.querySelectorAll('section[id]');
+      sections.forEach((s) => observer.observe(s));
+
+      // Track if at top
+      const onScroll = () => {
+        if (navInProgressRef.current) return;
+        if (window.scrollY < 100) {
+          setActiveSection('top');
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Store cleanup on the timeout so we can clean it up
+      observerRef.current = { observer, onScroll };
+    }, 100);
+
+    const observerRef: { current: { observer: IntersectionObserver; onScroll: () => void } | null } = { current: null };
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      clearTimeout(setupDelay);
+      if (observerRef.current) {
+        observerRef.current.observer.disconnect();
+        window.removeEventListener('scroll', observerRef.current.onScroll);
+      }
     };
   }, [view]);
 
@@ -86,46 +102,66 @@ export default function Header() {
   // Dedicated logo click handler - always returns to home from any page
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
+    navInProgressRef.current = true;
     setActiveSection('top');
     if (view === 'home') {
       // Already on home, just scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => { navInProgressRef.current = false; }, 600);
     } else {
       // Navigate back to home from any other page
       selectProduct(null);
       setView('home');
       // Scroll to top immediately
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => { navInProgressRef.current = false; }, 600);
+        }, 400);
+      });
     }
   };
 
   const handleNavClick = (section: string) => {
     setMobileMenuOpen(false);
 
+    // Prevent IntersectionObserver from overriding during navigation
+    navInProgressRef.current = true;
+
     if (section === '') {
       // Pesanan
       setView('orders');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      navInProgressRef.current = false;
       return;
+    }
+
+    if (section === 'home-carousel') {
+      setActiveSection('top');
+    } else {
+      setActiveSection(section);
     }
 
     if (view !== 'home') {
       selectProduct(null);
       setView('home');
-      // Reset active section when navigating back to home
-      if (section === 'home-carousel') {
-        setActiveSection('top');
-      }
       // Wait for view transition then scroll
       requestAnimationFrame(() => {
-        setTimeout(() => scrollToSection(section), 400);
+        setTimeout(() => {
+          scrollToSection(section);
+          // Release navigation lock after scroll completes
+          setTimeout(() => {
+            navInProgressRef.current = false;
+          }, 600);
+        }, 400);
       });
     } else {
       // Already on home, just scroll
-      if (section === 'home-carousel') {
-        setActiveSection('top');
-      }
       scrollToSection(section);
+      // Release navigation lock after scroll completes
+      setTimeout(() => {
+        navInProgressRef.current = false;
+      }, 600);
     }
   };
 
