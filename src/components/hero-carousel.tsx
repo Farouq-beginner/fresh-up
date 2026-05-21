@@ -158,9 +158,8 @@ export default function HeroCarousel() {
             className="absolute bottom-0 left-0 w-[200%] h-full"
             viewBox="0 0 2880 120"
             preserveAspectRatio="none"
-            fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            style={{ animation: 'waveMove1 12s linear infinite' }}
+            style={{ animation: 'waveMove1 12s linear infinite', willChange: 'transform' }}
           >
             <path d="M0,50 C240,85 480,15 720,50 C960,85 1200,15 1440,50 C1680,85 1920,15 2160,50 C2400,85 2640,15 2880,50 L2880,120 L0,120 Z" fill="rgba(255,255,255,0.4)" />
           </svg>
@@ -170,9 +169,8 @@ export default function HeroCarousel() {
             className="absolute bottom-0 left-0 w-[200%] h-full"
             viewBox="0 0 2880 120"
             preserveAspectRatio="none"
-            fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            style={{ animation: 'waveMove2 8s linear infinite' }}
+            style={{ animation: 'waveMove2 8s linear infinite', willChange: 'transform' }}
           >
             <path d="M0,65 C200,35 400,90 600,60 C800,30 1000,90 1200,60 C1400,30 1600,90 1800,60 C2000,30 2200,90 2400,60 C2600,30 2800,75 2880,65 L2880,120 L0,120 Z" fill="rgba(255,255,255,0.6)" />
           </svg>
@@ -182,9 +180,8 @@ export default function HeroCarousel() {
             className="absolute bottom-0 left-0 w-[200%] h-full"
             viewBox="0 0 2880 120"
             preserveAspectRatio="none"
-            fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            style={{ animation: 'waveMove3 6s linear infinite' }}
+            style={{ animation: 'waveMove3 6s linear infinite', willChange: 'transform' }}
           >
             <path d="M0,80 C180,55 360,100 540,75 C720,50 900,95 1080,75 C1260,55 1440,90 1620,75 C1800,60 1980,95 2160,75 C2340,55 2520,90 2700,75 C2820,65 2880,80 2880,80 L2880,120 L0,120 Z" fill="white" />
           </svg>
