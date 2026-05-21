@@ -151,40 +151,43 @@ export default function HeroCarousel() {
       </div>
 
       {/* Animated Wave Divider - overlaps the carousel bottom */}
-      <div className="relative w-full -mt-8 sm:-mt-16 md:-mt-20 z-10 pointer-events-none">
-        <div className="relative w-full h-[60px] sm:h-[100px] md:h-[140px] overflow-hidden">
-          {/* Wave Layer 1 - back (green tint, slow) */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,40 C180,80 360,0 540,40 C720,80 900,0 1080,40 C1260,80 1440,20 1440,40 L1440,120 L0,120 Z' fill='rgba(34,197,94,0.12)'/%3E%3C/svg%3E")`,
-              backgroundSize: '200% 100%',
-              backgroundRepeat: 'repeat-x',
-              animation: 'waveMove1 12s linear infinite',
-            }}
-          />
+      <div className="relative w-full -mt-6 sm:-mt-12 md:-mt-16 z-10 pointer-events-none">
+        <div className="relative w-full h-[50px] sm:h-[80px] md:h-[120px] overflow-hidden">
+          {/* Wave Layer 1 - back (semi-white, slow) */}
+          <svg
+            className="absolute bottom-0 left-0 w-[200%] h-full"
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            style={{ animation: 'waveMove1 12s linear infinite' }}
+          >
+            <path d="M0,50 C240,85 480,15 720,50 C960,85 1200,15 1440,50 C1680,85 1920,15 2160,50 C2400,85 2640,15 2880,50 L2880,120 L0,120 Z" fill="rgba(255,255,255,0.4)" />
+          </svg>
 
-          {/* Wave Layer 2 - middle (light green, medium) */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,55 C160,25 320,85 480,55 C640,25 800,85 960,55 C1120,25 1280,85 1440,55 L1440,120 L0,120 Z' fill='rgba(34,197,94,0.08)'/%3E%3C/svg%3E")`,
-              backgroundSize: '200% 100%',
-              backgroundRepeat: 'repeat-x',
-              animation: 'waveMove2 8s linear infinite',
-            }}
-          />
+          {/* Wave Layer 2 - middle (white, medium) */}
+          <svg
+            className="absolute bottom-0 left-0 w-[200%] h-full"
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            style={{ animation: 'waveMove2 8s linear infinite' }}
+          >
+            <path d="M0,65 C200,35 400,90 600,60 C800,30 1000,90 1200,60 C1400,30 1600,90 1800,60 C2000,30 2200,90 2400,60 C2600,30 2800,75 2880,65 L2880,120 L0,120 Z" fill="rgba(255,255,255,0.6)" />
+          </svg>
 
-          {/* Wave Layer 3 - front (white solid, fast) - this is the main visible wave */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,70 C200,40 400,95 600,65 C800,35 1000,90 1200,65 C1350,50 1400,80 1440,70 L1440,120 L0,120 Z' fill='white'/%3E%3C/svg%3E")`,
-              backgroundSize: '200% 100%',
-              backgroundRepeat: 'repeat-x',
-              animation: 'waveMove3 6s linear infinite',
-            }}
-          />
+          {/* Wave Layer 3 - front (solid white, fast) */}
+          <svg
+            className="absolute bottom-0 left-0 w-[200%] h-full"
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            style={{ animation: 'waveMove3 6s linear infinite' }}
+          >
+            <path d="M0,80 C180,55 360,100 540,75 C720,50 900,95 1080,75 C1260,55 1440,90 1620,75 C1800,60 1980,95 2160,75 C2340,55 2520,90 2700,75 C2820,65 2880,80 2880,80 L2880,120 L0,120 Z" fill="white" />
+          </svg>
         </div>
       </div>
     </section>
