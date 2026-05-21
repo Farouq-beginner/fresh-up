@@ -115,7 +115,7 @@ export default function FeaturesSection() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-50px' }}
-          className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 gap-1 sm:gap-6"
+          className="grid grid-cols-2 gap-2 sm:gap-6"
         >
           {features.map((feature) => {
             const Icon = feature.icon;
@@ -130,8 +130,8 @@ export default function FeaturesSection() {
                 }}
                 className={`group relative bg-gradient-to-br ${feature.gradient} rounded-lg sm:rounded-3xl text-center hover:shadow-xl ${feature.hoverShadow} transition-all duration-500 border ${feature.border} cursor-pointer overflow-hidden`}
               >
-                {/* Icon area - compact on mobile */}
-                <div className="relative h-10 sm:h-28 flex items-center justify-center overflow-hidden">
+                {/* Icon area */}
+                <div className="relative h-16 sm:h-28 flex items-center justify-center overflow-hidden">
                   <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{ boxShadow: `inset 0 0 60px ${feature.glowColor}` }}
@@ -162,18 +162,18 @@ export default function FeaturesSection() {
                   <motion.div
                     whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
                     transition={{ duration: 0.5 }}
-                    className={`relative z-10 w-7 h-7 sm:w-16 sm:h-16 flex items-center justify-center rounded-lg sm:rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-lg transition-shadow duration-300`}
+                    className={`relative z-10 w-10 h-10 sm:w-16 sm:h-16 flex items-center justify-center rounded-xl sm:rounded-2xl ${feature.iconBg} shadow-sm group-hover:shadow-lg transition-shadow duration-300`}
                   >
-                    <Icon className={`h-3.5 w-3.5 sm:h-7 sm:w-7 ${feature.iconColor}`} />
+                    <Icon className={`h-5 w-5 sm:h-7 sm:w-7 ${feature.iconColor}`} />
                   </motion.div>
                 </div>
 
                 {/* Text - compact mobile */}
-                <div className="p-1 sm:p-5 sm:pt-2">
-                  <h3 className="text-[7px] sm:text-lg font-bold text-gray-900 mb-0 sm:mb-2 leading-tight">
+                <div className="p-2 sm:p-5 sm:pt-2">
+                  <h3 className="text-[10px] sm:text-lg font-bold text-gray-900 mb-0.5 sm:mb-2 leading-tight">
                     {feature.title}
                   </h3>
-                  <p className="text-[6px] sm:text-sm text-gray-600 leading-tight sm:leading-relaxed hidden sm:block">
+                  <p className="text-[8px] sm:text-sm text-gray-600 leading-tight sm:leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
