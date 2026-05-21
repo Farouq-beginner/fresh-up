@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Loader2, CheckCircle2, Tag, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,11 +20,19 @@ import {
 import { useAppStore } from '@/lib/store';
 import { toast } from 'sonner';
 
+const PROMO_CODES: Record<string, { discount: number; type: 'percent' | 'fixed' | 'b2g1'; label: string }> = {
+  'FRESHUP-B2G1': { discount: 0, type: 'b2g1', label: 'Beli 2 Gratis 1' },
+  'FRESHUP-HEMAT20': { discount: 20, type: 'percent', label: 'Diskon 20%' },
+  'FRESHUP-FLASH': { discount: 15, type: 'percent', label: 'Flash Sale 15%' },
+};
+
 export default function CheckoutView() {
   const { cart, getCartTotal, clearCart, setView, selectProduct, sessionId } = useAppStore();
   const [loading, setLoading] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; discount: number; type: string; label: string } | null>(null);
   const [formData, setFormData] = useState({
     customerName: '',
     customerEmail: '',
@@ -35,12 +43,47 @@ export default function CheckoutView() {
     paymentMethod: 'cod',
   });
 
-  const total = getCartTotal();
-  const shipping = total >= 50000 ? 0 : 10000;
-  const grandTotal = total + shipping;
+  const subtotal = getCartTotal();
+  const shipping = subtotal >= 50000 ? 0 : 10000;
+
+  // Calculate promo discount
+  let promoDiscount = 0;
+  if (appliedPromo) {
+    if (appliedPromo.type === 'percent') {
+      promoDiscount = Math.round(subtotal * appliedPromo.discount / 100);
+    } else if (appliedPromo.type === 'b2g1') {
+      // Buy 2 Get 1: cheapest item free
+      const sortedPrices = cart.map(item => item.product.price).sort((a, b) => a - b);
+      const freeItems = Math.floor(cart.reduce((sum, item) => sum + item.quantity, 0) / 3);
+      promoDiscount = sortedPrices.slice(0, freeItems).reduce((sum, price) => sum + price, 0);
+    }
+  }
+
+  const grandTotal = subtotal - promoDiscount + shipping;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleApplyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    const promo = PROMO_CODES[code];
+    if (!promo) {
+      toast.error('Kode promo tidak valid!', { description: 'Pastikan kode promo yang Anda masukkan benar.' });
+      return;
+    }
+    if (appliedPromo?.code === code) {
+      toast.info('Kode promo sudah digunakan!');
+      return;
+    }
+    setAppliedPromo({ code, discount: promo.discount, type: promo.type, label: promo.label });
+    toast.success('Kode promo berhasil diterapkan!', { description: `${promo.label} — Hemat Rp ${promo.type === 'percent' ? Math.round(subtotal * promo.discount / 100).toLocaleString('id-ID') : 'sesuai syarat'}` });
+    setPromoInput('');
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null);
+    toast.info('Kode promo dihapus');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,6 +108,8 @@ export default function CheckoutView() {
           })),
           total: grandTotal,
           shipping,
+          promoCode: appliedPromo?.code || null,
+          promoDiscount,
         }),
       });
 
@@ -285,11 +330,56 @@ export default function CheckoutView() {
 
                   <Separator />
 
+                  {/* Promo Code Input */}
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                      <Tag className="h-4 w-4 text-orange-500" />
+                      Kode Promo
+                    </Label>
+                    {appliedPromo ? (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-3 py-2"
+                      >
+                        <Tag className="h-4 w-4 text-green-600 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-green-700 truncate">{appliedPromo.code}</p>
+                          <p className="text-xs text-green-600">{appliedPromo.label}</p>
+                        </div>
+                        <button type="button" onClick={handleRemovePromo} className="shrink-0 p-1 hover:bg-green-100 rounded-lg transition-colors">
+                          <X className="h-4 w-4 text-green-600" />
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Input
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                          placeholder="Masukkan kode promo"
+                          className="rounded-xl text-sm flex-1"
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleApplyPromo(); } }}
+                        />
+                        <Button type="button" onClick={handleApplyPromo} variant="outline" className="rounded-xl border-orange-200 text-orange-600 hover:bg-orange-50 shrink-0">
+                          Pakai
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Subtotal</span>
-                      <span>Rp {total.toLocaleString('id-ID')}</span>
+                      <span>Rp {subtotal.toLocaleString('id-ID')}</span>
                     </div>
+                    {appliedPromo && promoDiscount > 0 && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex justify-between text-sm">
+                        <span className="text-green-600 font-medium">Diskon ({appliedPromo.label})</span>
+                        <span className="text-green-600 font-medium">-Rp {promoDiscount.toLocaleString('id-ID')}</span>
+                      </motion.div>
+                    )}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Ongkir</span>
                       <span className={shipping === 0 ? 'text-green-600 font-medium' : ''}>

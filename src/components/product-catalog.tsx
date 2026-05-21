@@ -42,7 +42,7 @@ export default function ProductCatalog() {
   return (
     <section
       id="product-catalog"
-      className="py-8 sm:py-20 md:py-28 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden"
+      className="py-8 sm:py-20 md:py-28 bg-gradient-to-b from-white to-gray-50 relative overflow-hidden"
     >
       <div className="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <motion.div
@@ -77,15 +77,17 @@ export default function ProductCatalog() {
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   <div
-                    className="group cursor-pointer overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 rounded-2xl sm:rounded-3xl bg-white"
+                    className="group cursor-pointer overflow-hidden rounded-2xl sm:rounded-3xl bg-white shadow-lg hover:shadow-2xl transition-all duration-500"
                     onClick={() => selectProduct(product)}
+                    style={{ padding: 0, margin: 0 }}
                   >
-                    {/* NO Card/CardContent wrapper - avoids default py-6 gap-6 px-6 */}
-                    {/* Product Image Area */}
+                    {/* Product Image Area - no extra padding/margin above */}
                     <div
                       className="relative h-36 sm:h-72 md:h-80 flex items-center justify-center overflow-hidden"
                       style={{
                         background: `linear-gradient(135deg, ${product.colorFrom}25, ${product.colorTo}45)`,
+                        marginTop: 0,
+                        paddingTop: 0,
                       }}
                     >
                       {/* Animated bg circles */}
@@ -110,7 +112,7 @@ export default function ProductCatalog() {
                       {/* Badge */}
                       {product.badge && (
                         <div className="absolute top-2 left-2 sm:top-5 sm:left-5 z-10">
-                          <Badge className={`${badge.bg} ${badge.text} text-[9px] sm:text-xs font-bold px-1.5 sm:px-4 py-0.5 sm:py-1.5 shadow-lg ${badge.glow} rounded-full`}>
+                          <Badge className={`${badge.bg} ${badge.text} text-[9px] sm:text-xs font-bold px-1.5 sm:px-4 py-0.5 sm:py-1.5 shadow-lg ${badge.glow} rounded-full border-0`}>
                             {product.badge}
                           </Badge>
                         </div>

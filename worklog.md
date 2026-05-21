@@ -1,58 +1,22 @@
 ---
 Task ID: 1
 Agent: main
-Task: Apply all user-requested changes to FreshUp e-commerce app
+Task: Fix smooth wave effect, promo claim, slide animation, product white box, promo mobile layout
 
 Work Log:
-- Checked current project state - all components, store, types
-- Removed background from FreshUp logo using rembg Python library → created logo-no-bg.png
-- Reordered top menu navigation: Beranda → Promo → Produk → Pesanan (was Beranda → Produk → Promo → Pesanan)
-- Made Beranda scroll to top, Promo scroll to promo-section (previously both went to promo-section)
-- Updated FreshUp branding text across all components: "Fresh" in green, "Up" in orange
-  - Header (desktop + mobile sheet)
-  - Hero section (Fresh in green-400, Up! in orange-400 on dark bg)
-  - Features section
-  - Product catalog section
-  - Footer
-- Replaced logo.png with logo-no-bg.png in: header, footer, layout favicon
-- Removed blueberry (🫐) emoji from floating fruits in hero section
-- Enhanced page transitions with smoother easing (cubic-bezier [0.25, 0.46, 0.45, 0.94])
-- Added scale + y-axis transitions for page views, fade for home view
-- Fixed text/background contrast: "Fresh" in green-400 (visible on dark green bg), "Up" in orange-400 (clear on dark green bg)
-- Updated footer menu order to match header: Beranda, Promo, Produk
-- Fixed syntax error (double }} in onClick handler)
+- Read current state of hero-carousel.tsx, promo-section.tsx, product-catalog.tsx, globals.css, store.ts, checkout-view.tsx
+- Rewrote hero-carousel.tsx with new wave implementation: 3 layered SVG waves using motion.svg with linear x translation animation for seamless continuous motion (200% width SVGs that translate -25% and back)
+- Fixed carousel slide animation: changed from AnimatePresence mode="wait" to mode="popLayout", used custom variants with tween transition and ease [0.32, 0.72, 0, 1] for smooth sliding
+- Kept drag="x" support with dragConstraints and dragElastic for swipe
+- Rewrote promo-section.tsx: added working claim functionality with clipboard copy, promo code display, claimed state tracking, copy code button with AnimatePresence feedback
+- Made promo section more compact on mobile: reduced heights (h-8 vs h-36), smaller text sizes, tighter spacing
+- Fixed product-catalog.tsx: ensured no padding/margin above product image area with explicit style={{ padding: 0, margin: 0, marginTop: 0, paddingTop: 0 }}
+- Added promo code system to checkout-view.tsx: promo code input, validation against PROMO_CODES dictionary, discount calculation (percent and b2g1 types), applied promo display with remove button, discount shown in order summary
 
 Stage Summary:
-- Logo background successfully removed (logo-no-bg.png created)
-- All branding text now uses green for "Fresh" and orange for "Up"
-- Navigation menu reordered: Beranda, Promo, Produk, Pesanan
-- Blueberry removed from floating fruits
-- Smooth page transitions implemented with AnimatePresence
-- Dev server running and page compiles successfully (HTTP 200)
-
----
-Task ID: 1
-Agent: Main Agent
-Task: Implement Spotify-like carousel, promo section with 3D effects, and design improvements
-
-Work Log:
-- Analyzed uploaded screenshots of current FreshUp website
-- Generated 6 AI carousel images (lifestyle, people drinking, product shots)
-- Created HeroCarousel component with Spotify-like auto-sliding behavior
-- Created PromoSection component with 3D card effects above product catalog
-- Updated ProductCatalog with 3D hover effects and perspective transforms
-- Updated FeaturesSection with 3D card hover and light reflection effects
-- Reorganized page layout: Carousel → Features → Promo → Products
-- Updated header navigation to match new section IDs
-- Added CSS for 3D transforms, card shine effects, and perspective utilities
-- Updated eslint config to ignore server-daemon.js
-- Verified all changes compile and render correctly
-
-Stage Summary:
-- 6 carousel images generated at /public/carousel/slide-1 through slide-6.png
-- New components: hero-carousel.tsx, promo-section.tsx
-- Updated components: features-section.tsx, product-catalog.tsx, page.tsx, header.tsx
-- Section order: Beranda (carousel) → Features → Promo (with 3D) → Products (with 3D)
-- All 3D effects use CSS perspective/transform with framer-motion hover animations
-- Spotify-like progress bar and auto-advance every 4 seconds
-- Dev server running and verified at port 3000
+- Animated waves: 3-layer SVG waves with continuous horizontal motion (different speeds) - visible and smooth
+- Promo claim: buttons now copy code to clipboard, show claimed state, codes can be used at checkout
+- Slide animation: popLayout mode with custom tween easing eliminates gaps/jitter
+- Product white box: removed by ensuring zero padding/margin on card container
+- Promo mobile: reduced to compact layout with smaller sizes
+- Checkout: full promo code support with 3 valid codes (FRESHUP-B2G1, FRESHUP-HEMAT20, FRESHUP-FLASH)

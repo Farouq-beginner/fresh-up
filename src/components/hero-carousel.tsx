@@ -14,11 +14,27 @@ const slides = [
   { src: '/carousel/slide-6.png', title: 'Kualitas Terjamin', subtitle: '100% buah asli, rendah gula, tanpa pengawet' },
 ];
 
+const slideVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? '100%' : '-100%',
+    opacity: 1,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? '-100%' : '100%',
+    opacity: 1,
+  }),
+};
+
 export default function HeroCarousel() {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isDragging = useRef(false);
 
   const next = useCallback(() => {
     setDirection(1);
@@ -46,8 +62,13 @@ export default function HeroCarousel() {
   }, [resetTimer]);
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
+    isDragging.current = false;
     if (Math.abs(info.offset.x) > 50 || Math.abs(info.velocity.x) > 300) {
-      if (info.offset.x > 0 || info.velocity.x > 300) prev(); else next();
+      if (info.offset.x > 0 || info.velocity.x > 300) {
+        prev();
+      } else {
+        next();
+      }
     }
     resetTimer();
   };
@@ -59,20 +80,26 @@ export default function HeroCarousel() {
       onMouseEnter={() => { setIsPaused(true); if (timerRef.current) clearInterval(timerRef.current); }}
       onMouseLeave={() => { setIsPaused(false); resetTimer(); }}
     >
-      {/* Slides */}
+      {/* Slides Container */}
       <div className="relative w-full h-[40vh] sm:h-[50vh] md:h-[65vh] lg:h-[85vh] overflow-hidden">
-        <AnimatePresence initial={false} custom={direction} mode="wait">
+        <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={current}
             custom={direction}
-            initial={{ x: direction >= 0 ? '100%' : '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: direction >= 0 ? '-100%' : '100%' }}
-            transition={{ type: 'tween', duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{
+              type: 'tween',
+              duration: 0.5,
+              ease: [0.32, 0.72, 0, 1],
+            }}
             className="absolute inset-0 cursor-grab active:cursor-grabbing"
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.2}
+            dragElastic={0.15}
+            onDragStart={() => { isDragging.current = true; }}
             onDragEnd={handleDragEnd}
           >
             <div className="absolute inset-0">
@@ -126,40 +153,57 @@ export default function HeroCarousel() {
         </div>
       </div>
 
-      {/* Animated wave divider */}
-      <div className="relative z-10 -mt-6 sm:-mt-10 md:-mt-14 pointer-events-none">
-        <svg className="w-full h-[45px] sm:h-[60px] md:h-[80px]" viewBox="0 0 1440 120" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <motion.path
-            d="M0,50 C180,90 360,10 540,50 C720,90 900,10 1080,50 C1260,90 1440,30 1440,50 L1440,120 L0,120 Z"
-            fill="rgba(34,197,94,0.08)"
-            animate={{ d: [
-              "M0,50 C180,90 360,10 540,50 C720,90 900,10 1080,50 C1260,90 1440,30 1440,50 L1440,120 L0,120 Z",
-              "M0,40 C180,10 360,90 540,40 C720,10 900,90 1080,40 C1260,10 1440,80 1440,40 L1440,120 L0,120 Z",
-              "M0,50 C180,90 360,10 540,50 C720,90 900,10 1080,50 C1260,90 1440,30 1440,50 L1440,120 L0,120 Z",
-            ] }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.path
-            d="M0,70 C160,40 320,100 480,65 C640,30 800,95 960,65 C1120,35 1280,90 1440,70 L1440,120 L0,120 Z"
-            fill="rgba(255,255,255,0.5)"
-            animate={{ d: [
-              "M0,70 C160,40 320,100 480,65 C640,30 800,95 960,65 C1120,35 1280,90 1440,70 L1440,120 L0,120 Z",
-              "M0,60 C160,90 320,30 480,60 C640,90 800,30 960,60 C1120,90 1280,40 1440,60 L1440,120 L0,120 Z",
-              "M0,70 C160,40 320,100 480,65 C640,30 800,95 960,65 C1120,35 1280,90 1440,70 L1440,120 L0,120 Z",
-            ] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.path
-            d="M0,85 C200,60 400,105 600,82 C800,58 1000,100 1200,82 C1320,70 1380,95 1440,85 L1440,120 L0,120 Z"
-            fill="white"
-            animate={{ d: [
-              "M0,85 C200,60 400,105 600,82 C800,58 1000,100 1200,82 C1320,70 1380,95 1440,85 L1440,120 L0,120 Z",
-              "M0,78 C200,100 400,55 600,78 C800,100 1000,58 1200,78 C1320,90 1380,65 1440,78 L1440,120 L0,120 Z",
-              "M0,85 C200,60 400,105 600,82 C800,58 1000,100 1200,82 C1320,70 1380,95 1440,85 L1440,120 L0,120 Z",
-            ] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </svg>
+      {/* Animated Wave Section - positioned below the carousel */}
+      <div className="relative w-full bg-white" style={{ marginTop: '-1px' }}>
+        <div className="relative w-full overflow-hidden" style={{ height: '100px' }}>
+          {/* Wave Layer 1 - back (green tint, slow) */}
+          <motion.svg
+            className="absolute bottom-0 left-0"
+            style={{ width: '200%', height: '100px' }}
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            animate={{ x: ['0%', '-25%'] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+          >
+            <path
+              d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 C1680,100 1920,20 2160,60 C2400,100 2640,20 2880,60 L2880,120 L0,120 Z"
+              fill="rgba(34,197,94,0.08)"
+            />
+          </motion.svg>
+
+          {/* Wave Layer 2 - middle (white semi, medium) */}
+          <motion.svg
+            className="absolute bottom-0 left-0"
+            style={{ width: '200%', height: '100px' }}
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            animate={{ x: ['-25%', '0%'] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+          >
+            <path
+              d="M0,75 C200,40 400,100 600,65 C800,30 1000,95 1200,65 C1400,35 1600,100 1800,65 C2000,30 2200,95 2400,65 C2600,35 2800,80 2880,75 L2880,120 L0,120 Z"
+              fill="rgba(255,255,255,0.5)"
+            />
+          </motion.svg>
+
+          {/* Wave Layer 3 - front (solid white, fast) */}
+          <motion.svg
+            className="absolute bottom-0 left-0"
+            style={{ width: '200%', height: '100px' }}
+            viewBox="0 0 2880 120"
+            preserveAspectRatio="none"
+            fill="none"
+            animate={{ x: ['0%', '-25%'] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+          >
+            <path
+              d="M0,90 C180,65 360,110 540,85 C720,60 900,105 1080,85 C1260,65 1440,100 1620,85 C1800,70 1980,105 2160,85 C2340,65 2520,100 2700,85 C2820,75 2880,90 2880,90 L2880,120 L0,120 Z"
+              fill="white"
+            />
+          </motion.svg>
+        </div>
       </div>
     </section>
   );
