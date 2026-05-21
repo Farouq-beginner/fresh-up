@@ -1,9 +1,10 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Clock, Gift, Percent, Check, Copy, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Zap, Clock, Gift, Percent, Check, Copy, Sparkles, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useAppStore } from '@/lib/store';
 
 const promos = [
   {
@@ -69,8 +70,29 @@ const itemVariants = {
 export default function PromoSection() {
   const [claimedPromos, setClaimedPromos] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { setFreeProductPickerOpen, cart, getCartCount } = useAppStore();
 
   const handleClaim = (promoId: string, code: string) => {
+    if (promoId === 'b2g1') {
+      // Special handling for B2G1 - open free product picker
+      const cartCount = getCartCount();
+      if (cartCount < 2) {
+        toast.error('Minimal 2 produk di keranjang!', {
+          description: 'Tambahkan minimal 2 produk ke keranjang untuk menggunakan promo Beli 2 Gratis 1.',
+          duration: 4000,
+        });
+        return;
+      }
+      setClaimedPromos(prev => new Set(prev).add(promoId));
+      navigator.clipboard.writeText(code).catch(() => {});
+      setFreeProductPickerOpen(true);
+      toast.success('Promo Beli 2 Gratis 1 aktif! 🎉', {
+        description: 'Pilih 1 produk yang ingin Anda dapatkan gratis!',
+        duration: 4000,
+      });
+      return;
+    }
+
     navigator.clipboard.writeText(code).then(() => {
       setClaimedPromos(prev => new Set(prev).add(promoId));
       setCopiedId(promoId);
@@ -192,7 +214,9 @@ export default function PromoSection() {
                       <Check className="h-2 w-2" />
                       <span className="text-[7px] font-bold">Sudah Diklaim</span>
                     </div>
-                    <span className="text-[7px] text-gray-400">Gunakan kode saat checkout</span>
+                    <span className="text-[7px] text-gray-400">
+                      {promo.id === 'b2g1' ? 'Pilih produk gratis!' : 'Gunakan kode saat checkout'}
+                    </span>
                   </div>
                 )}
 

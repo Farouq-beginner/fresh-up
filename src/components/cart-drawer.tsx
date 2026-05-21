@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -15,11 +15,15 @@ import { Separator } from '@/components/ui/separator';
 import { useAppStore } from '@/lib/store';
 
 export default function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, updateCartQuantity, removeFromCart, setView, selectProduct, getCartTotal } = useAppStore();
+  const { cart, cartOpen, setCartOpen, updateCartQuantity, removeFromCart, setView, selectProduct, getCartTotal, removeFreeItem } = useAppStore();
 
   const total = getCartTotal();
   const shipping = total >= 50000 ? 0 : 10000;
   const grandTotal = total + shipping;
+
+  // Get free items
+  const freeItems = cart.filter(item => item.isFreeItem);
+  const freeItemDiscount = freeItems.reduce((sum, item) => sum + item.product.price, 0);
 
   const handleCheckout = () => {
     setCartOpen(false);
@@ -81,17 +85,21 @@ export default function CartDrawer() {
               <AnimatePresence>
                 {cart.map((item) => (
                   <motion.div
-                    key={item.productId}
+                    key={item.productId + (item.isFreeItem ? '-free' : '')}
                     layout
                     initial={{ opacity: 0, x: 30, scale: 0.95 }}
                     animate={{ opacity: 1, x: 0, scale: 1 }}
                     exit={{ opacity: 0, x: -30, scale: 0.95 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                    className="flex gap-4 bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
+                    className={`flex gap-4 rounded-2xl p-4 shadow-sm border ${
+                      item.isFreeItem 
+                        ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' 
+                        : 'bg-white border-gray-100'
+                    }`}
                   >
                     {/* Product Image */}
                     <div
-                      className="w-16 h-20 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
+                      className="w-16 h-20 rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative"
                       style={{
                         background: `linear-gradient(135deg, ${item.product.colorFrom}30, ${item.product.colorTo}45)`,
                       }}
@@ -103,54 +111,96 @@ export default function CartDrawer() {
                         height={60}
                         className="object-contain"
                       />
+                      {/* GRATIS badge on image */}
+                      {item.isFreeItem && (
+                        <div className="absolute -top-1 -right-1 bg-green-500 text-white text-[7px] font-black px-1.5 py-0.5 rounded-md shadow-md">
+                          GRATIS
+                        </div>
+                      )}
                     </div>
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-sm text-gray-900 truncate">
-                        {item.product.name}
-                      </h4>
-                      <p className="text-xs text-gray-500 mb-2">
-                        Rp {item.product.price.toLocaleString('id-ID')}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center bg-gray-50 rounded-lg overflow-hidden">
-                          <motion.button
-                            whileTap={{ scale: 0.8 }}
-                            className="h-7 w-7 flex items-center justify-center hover:bg-green-50 transition-colors"
-                            onClick={() => updateCartQuantity(item.productId, item.quantity - 1)}
-                          >
-                            <Minus className="h-3 w-3 text-gray-600" />
-                          </motion.button>
-                          <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
-                          <motion.button
-                            whileTap={{ scale: 0.8 }}
-                            className="h-7 w-7 flex items-center justify-center hover:bg-green-50 transition-colors"
-                            onClick={() => updateCartQuantity(item.productId, item.quantity + 1)}
-                          >
-                            <Plus className="h-3 w-3 text-gray-600" />
-                          </motion.button>
-                        </div>
-                        <motion.button
-                          whileHover={{ scale: 1.2 }}
-                          whileTap={{ scale: 0.8 }}
-                          onClick={() => removeFromCart(item.productId)}
-                          className="text-gray-300 hover:text-red-500 transition-colors p-1"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </motion.button>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-sm text-gray-900 truncate">
+                          {item.product.name}
+                        </h4>
+                        {item.isFreeItem && (
+                          <div className="flex items-center gap-1 bg-green-100 text-green-700 px-1.5 py-0.5 rounded-md shrink-0">
+                            <Gift className="h-3 w-3" />
+                            <span className="text-[9px] font-bold">FREE</span>
+                          </div>
+                        )}
                       </div>
+                      {item.isFreeItem ? (
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-xs line-through text-gray-400">
+                            Rp {item.product.price.toLocaleString('id-ID')}
+                          </span>
+                          <span className="text-sm font-black text-green-600">Rp 0</span>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-xs text-gray-500 mb-2">
+                            Rp {item.product.price.toLocaleString('id-ID')}
+                          </p>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center bg-gray-50 rounded-lg overflow-hidden">
+                              <motion.button
+                                whileTap={{ scale: 0.8 }}
+                                className="h-7 w-7 flex items-center justify-center hover:bg-green-50 transition-colors"
+                                onClick={() => updateCartQuantity(item.productId, item.quantity - 1)}
+                              >
+                                <Minus className="h-3 w-3 text-gray-600" />
+                              </motion.button>
+                              <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
+                              <motion.button
+                                whileTap={{ scale: 0.8 }}
+                                className="h-7 w-7 flex items-center justify-center hover:bg-green-50 transition-colors"
+                                onClick={() => updateCartQuantity(item.productId, item.quantity + 1)}
+                              >
+                                <Plus className="h-3 w-3 text-gray-600" />
+                              </motion.button>
+                            </div>
+                            <motion.button
+                              whileHover={{ scale: 1.2 }}
+                              whileTap={{ scale: 0.8 }}
+                              onClick={() => item.isFreeItem ? removeFreeItem(item.productId) : removeFromCart(item.productId)}
+                              className="text-gray-300 hover:text-red-500 transition-colors p-1"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </motion.button>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     {/* Price */}
-                    <div className="text-right shrink-0 self-center">
-                      <span className="font-bold text-sm text-green-700">
-                        Rp {(item.product.price * item.quantity).toLocaleString('id-ID')}
-                      </span>
-                    </div>
+                    {!item.isFreeItem && (
+                      <div className="text-right shrink-0 self-center">
+                        <span className="font-bold text-sm text-green-700">
+                          Rp {(item.product.price * item.quantity).toLocaleString('id-ID')}
+                        </span>
+                      </div>
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
+
+              {/* B2G1 savings banner */}
+              {freeItems.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-2 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl px-4 py-3 border border-green-200"
+                >
+                  <Gift className="h-5 w-5 text-green-600 shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-green-800">Promo Beli 2 Gratis 1 Aktif!</p>
+                    <p className="text-[10px] text-green-600">Anda hemat Rp {freeItemDiscount.toLocaleString('id-ID')}</p>
+                  </div>
+                </motion.div>
+              )}
             </div>
           )}
         </div>
@@ -163,6 +213,15 @@ export default function CartDrawer() {
                 <span className="text-gray-500">Subtotal</span>
                 <span className="font-semibold">Rp {total.toLocaleString('id-ID')}</span>
               </div>
+              {freeItems.length > 0 && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex justify-between text-sm">
+                  <span className="text-green-600 font-medium flex items-center gap-1">
+                    <Gift className="h-3 w-3" />
+                    Gratis 1 ({freeItems.map(f => f.product.name).join(', ')})
+                  </span>
+                  <span className="text-green-600 font-medium">-Rp {freeItemDiscount.toLocaleString('id-ID')}</span>
+                </motion.div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Ongkir</span>
                 <span className={`font-semibold ${shipping === 0 ? 'text-green-600' : ''}`}>
@@ -175,7 +234,7 @@ export default function CartDrawer() {
               <Separator />
               <div className="flex justify-between font-black text-xl">
                 <span>Total</span>
-                <span className="text-green-700">Rp {grandTotal.toLocaleString('id-ID')}</span>
+                <span className="text-green-700">Rp {(total - freeItemDiscount + shipping).toLocaleString('id-ID')}</span>
               </div>
             </div>
 

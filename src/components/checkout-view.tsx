@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Loader2, CheckCircle2, Tag, X } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle2, Tag, X, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,7 +27,7 @@ const PROMO_CODES: Record<string, { discount: number; type: 'percent' | 'fixed' 
 };
 
 export default function CheckoutView() {
-  const { cart, getCartTotal, clearCart, setView, selectProduct, sessionId } = useAppStore();
+  const { cart, getCartTotal, clearCart, setView, selectProduct, sessionId, getCartCount, removeFreeItem, setFreeProductPickerOpen } = useAppStore();
   const [loading, setLoading] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
   const [orderId, setOrderId] = useState('');
@@ -46,20 +46,23 @@ export default function CheckoutView() {
   const subtotal = getCartTotal();
   const shipping = subtotal >= 50000 ? 0 : 10000;
 
-  // Calculate promo discount
+  // Get free items
+  const freeItems = cart.filter(item => item.isFreeItem);
+  const freeItemDiscount = freeItems.reduce((sum, item) => sum + item.product.price, 0);
+
+  // Calculate promo discount (for non-B2G1 promos)
   let promoDiscount = 0;
-  if (appliedPromo) {
+  if (appliedPromo && appliedPromo.type !== 'b2g1') {
     if (appliedPromo.type === 'percent') {
       promoDiscount = Math.round(subtotal * appliedPromo.discount / 100);
-    } else if (appliedPromo.type === 'b2g1') {
-      // Buy 2 Get 1: cheapest item free
-      const sortedPrices = cart.map(item => item.product.price).sort((a, b) => a - b);
-      const freeItems = Math.floor(cart.reduce((sum, item) => sum + item.quantity, 0) / 3);
-      promoDiscount = sortedPrices.slice(0, freeItems).reduce((sum, price) => sum + price, 0);
     }
   }
 
-  const grandTotal = subtotal - promoDiscount + shipping;
+  // B2G1 discount is the free item price
+  const b2g1Discount = freeItemDiscount;
+
+  const totalDiscount = promoDiscount + b2g1Discount;
+  const grandTotal = subtotal - totalDiscount + shipping;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -76,12 +79,35 @@ export default function CheckoutView() {
       toast.info('Kode promo sudah digunakan!');
       return;
     }
-    setAppliedPromo({ code, discount: promo.discount, type: promo.type, label: promo.label });
-    toast.success('Kode promo berhasil diterapkan!', { description: `${promo.label} — Hemat Rp ${promo.type === 'percent' ? Math.round(subtotal * promo.discount / 100).toLocaleString('id-ID') : 'sesuai syarat'}` });
+    if (promo.type === 'b2g1') {
+      // B2G1 special handling
+      const cartCount = getCartCount();
+      if (cartCount < 2) {
+        toast.error('Minimal 2 produk di keranjang!', {
+          description: 'Tambahkan minimal 2 produk ke keranjang untuk menggunakan promo Beli 2 Gratis 1.',
+          duration: 4000,
+        });
+        return;
+      }
+      setAppliedPromo({ code, discount: promo.discount, type: promo.type, label: promo.label });
+      // Open free product picker
+      setFreeProductPickerOpen(true);
+      toast.success('Promo Beli 2 Gratis 1 aktif! 🎉', {
+        description: 'Pilih 1 produk yang ingin Anda dapatkan gratis!',
+        duration: 4000,
+      });
+    } else {
+      setAppliedPromo({ code, discount: promo.discount, type: promo.type, label: promo.label });
+      toast.success('Kode promo berhasil diterapkan!', { description: `${promo.label} — Hemat Rp ${Math.round(subtotal * promo.discount / 100).toLocaleString('id-ID')}` });
+    }
     setPromoInput('');
   };
 
   const handleRemovePromo = () => {
+    // Remove promo and also remove free items
+    if (appliedPromo?.type === 'b2g1') {
+      freeItems.forEach(item => removeFreeItem(item.productId));
+    }
     setAppliedPromo(null);
     toast.info('Kode promo dihapus');
   };
@@ -104,12 +130,13 @@ export default function CheckoutView() {
           items: cart.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
-            price: item.product.price,
+            price: item.isFreeItem ? 0 : item.product.price,
+            isFreeItem: item.isFreeItem || false,
           })),
           total: grandTotal,
           shipping,
-          promoCode: appliedPromo?.code || null,
-          promoDiscount,
+          promoCode: appliedPromo?.code || (freeItems.length > 0 ? 'FRESHUP-B2G1' : null),
+          promoDiscount: totalDiscount,
         }),
       });
 
@@ -300,7 +327,8 @@ export default function CheckoutView() {
                   <CardTitle className="text-lg text-green-700">Ringkasan Pesanan</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {cart.map((item) => (
+                  {/* Regular items */}
+                  {cart.filter(i => !i.isFreeItem).map((item) => (
                     <div key={item.productId} className="flex gap-3">
                       <div
                         className="w-12 h-16 rounded-lg overflow-hidden shrink-0 flex items-center justify-center"
@@ -326,6 +354,49 @@ export default function CheckoutView() {
                         Rp {(item.product.price * item.quantity).toLocaleString('id-ID')}
                       </span>
                     </div>
+                  ))}
+
+                  {/* Free items */}
+                  {freeItems.map((item) => (
+                    <motion.div
+                      key={item.productId + '-free'}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex gap-3 bg-green-50 rounded-xl p-2 border border-green-200"
+                    >
+                      <div
+                        className="w-12 h-16 rounded-lg overflow-hidden shrink-0 flex items-center justify-center relative"
+                        style={{
+                          background: `linear-gradient(135deg, ${item.product.colorFrom}33, ${item.product.colorTo}44)`,
+                        }}
+                      >
+                        <Image
+                          src={item.product.image}
+                          alt={item.product.name}
+                          width={24}
+                          height={40}
+                          className="object-contain"
+                        />
+                        <div className="absolute -top-1 -right-1 bg-green-500 text-white text-[6px] font-black px-1 py-0.5 rounded shadow">
+                          GRATIS
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {item.product.name}
+                        </p>
+                        <div className="flex items-center gap-1">
+                          <Gift className="h-3 w-3 text-green-600" />
+                          <p className="text-xs text-green-600 font-medium">Beli 2 Gratis 1</p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-xs line-through text-gray-400 block">
+                          Rp {item.product.price.toLocaleString('id-ID')}
+                        </span>
+                        <span className="text-sm font-black text-green-600">Rp 0</span>
+                      </div>
+                    </motion.div>
                   ))}
 
                   <Separator />
@@ -374,6 +445,17 @@ export default function CheckoutView() {
                       <span className="text-gray-500">Subtotal</span>
                       <span>Rp {subtotal.toLocaleString('id-ID')}</span>
                     </div>
+                    {/* B2G1 free item discount */}
+                    {b2g1Discount > 0 && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex justify-between text-sm">
+                        <span className="text-green-600 font-medium flex items-center gap-1">
+                          <Gift className="h-3 w-3" />
+                          Gratis 1 (B2G1)
+                        </span>
+                        <span className="text-green-600 font-medium">-Rp {b2g1Discount.toLocaleString('id-ID')}</span>
+                      </motion.div>
+                    )}
+                    {/* Other promo discounts */}
                     {appliedPromo && promoDiscount > 0 && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex justify-between text-sm">
                         <span className="text-green-600 font-medium">Diskon ({appliedPromo.label})</span>

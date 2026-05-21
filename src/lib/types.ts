@@ -18,6 +18,7 @@ export interface CartItemType {
   productId: string;
   quantity: number;
   product: Product;
+  isFreeItem?: boolean;
 }
 
 export interface Order {

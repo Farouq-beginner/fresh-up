@@ -9,6 +9,8 @@ interface AppState {
   cart: CartItemType[];
   cartOpen: boolean;
   sessionId: string;
+  freeProductPickerOpen: boolean;
+  b2g1PromoClaimed: boolean;
 
   // Actions
   setView: (view: AppView) => void;
@@ -21,6 +23,11 @@ interface AppState {
   setCart: (items: CartItemType[]) => void;
   getCartTotal: () => number;
   getCartCount: () => number;
+  getFreeItemCount: () => number;
+  addFreeItem: (product: Product) => void;
+  removeFreeItem: (productId: string) => void;
+  setFreeProductPickerOpen: (open: boolean) => void;
+  setB2g1PromoClaimed: (claimed: boolean) => void;
 }
 
 function generateId(): string {
@@ -50,32 +57,45 @@ export const useAppStore = create<AppState>((set, get) => ({
   cart: [],
   cartOpen: false,
   sessionId: '',
+  freeProductPickerOpen: false,
+  b2g1PromoClaimed: false,
 
   setView: (view) => set({ view }),
   selectProduct: (product) => set({ selectedProduct: product, view: product ? 'product' : 'home' }),
   setCartOpen: (open) => set({ cartOpen: open }),
   setCart: (items) => set({ cart: items }),
+  setFreeProductPickerOpen: (open) => set({ freeProductPickerOpen: open }),
+  setB2g1PromoClaimed: (claimed) => set({ b2g1PromoClaimed: claimed }),
 
   addToCart: (product, quantity = 1) => {
     const { cart } = get();
-    const existing = cart.find((item) => item.productId === product.id);
+    const existing = cart.find((item) => item.productId === product.id && !item.isFreeItem);
     if (existing) {
       set({
         cart: cart.map((item) =>
-          item.productId === product.id
+          item.productId === product.id && !item.isFreeItem
             ? { ...item, quantity: item.quantity + quantity }
             : item
         ),
       });
     } else {
       set({
-        cart: [...cart, { id: generateId(), productId: product.id, quantity, product }],
+        cart: [...cart, { id: generateId(), productId: product.id, quantity, product, isFreeItem: false }],
       });
     }
   },
 
   removeFromCart: (productId) => {
-    set({ cart: get().cart.filter((item) => item.productId !== productId) });
+    const { cart } = get();
+    const item = cart.find((i) => i.productId === productId);
+    if (item?.isFreeItem) {
+      set({ 
+        cart: cart.filter((i) => i.productId !== productId),
+        b2g1PromoClaimed: false,
+      });
+    } else {
+      set({ cart: cart.filter((item) => item.productId !== productId) });
+    }
   },
 
   updateCartQuantity: (productId, quantity) => {
@@ -83,21 +103,61 @@ export const useAppStore = create<AppState>((set, get) => ({
       get().removeFromCart(productId);
       return;
     }
+    const { cart } = get();
+    const item = cart.find((i) => i.productId === productId);
+    // Free items quantity is always 1
+    if (item?.isFreeItem) return;
     set({
-      cart: get().cart.map((item) =>
-        item.productId === productId ? { ...item, quantity } : item
+      cart: cart.map((item) =>
+        item.productId === productId && !item.isFreeItem ? { ...item, quantity } : item
       ),
     });
   },
 
-  clearCart: () => set({ cart: [] }),
+  clearCart: () => set({ cart: [], b2g1PromoClaimed: false }),
 
   getCartTotal: () => {
-    return get().cart.reduce((total, item) => total + item.product.price * item.quantity, 0);
+    return get().cart.reduce((total, item) => {
+      if (item.isFreeItem) return total;
+      return total + item.product.price * item.quantity;
+    }, 0);
   },
 
   getCartCount: () => {
-    return get().cart.reduce((count, item) => count + item.quantity, 0);
+    return get().cart.reduce((count, item) => {
+      if (item.isFreeItem) return count;
+      return count + item.quantity;
+    }, 0);
+  },
+
+  getFreeItemCount: () => {
+    return get().cart.filter((item) => item.isFreeItem).length;
+  },
+
+  addFreeItem: (product) => {
+    const { cart } = get();
+    // Check if free item already exists
+    const existingFree = cart.find((item) => item.isFreeItem);
+    if (existingFree) {
+      // Replace the free item
+      set({
+        cart: [...cart.filter((item) => !item.isFreeItem), { id: generateId(), productId: product.id, quantity: 1, product, isFreeItem: true }],
+        b2g1PromoClaimed: true,
+      });
+    } else {
+      set({
+        cart: [...cart, { id: generateId(), productId: product.id, quantity: 1, product, isFreeItem: true }],
+        b2g1PromoClaimed: true,
+      });
+    }
+    set({ freeProductPickerOpen: false });
+  },
+
+  removeFreeItem: (productId) => {
+    set({ 
+      cart: get().cart.filter((item) => !(item.productId === productId && item.isFreeItem)),
+      b2g1PromoClaimed: false,
+    });
   },
 }));
 

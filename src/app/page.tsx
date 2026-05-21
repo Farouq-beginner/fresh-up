@@ -8,6 +8,7 @@ import PromoSection from '@/components/promo-section';
 import ProductCatalog from '@/components/product-catalog';
 import ProductDetail from '@/components/product-detail';
 import CartDrawer from '@/components/cart-drawer';
+import FreeProductPicker from '@/components/free-product-picker';
 import CheckoutView from '@/components/checkout-view';
 import OrderHistory from '@/components/order-history';
 import AboutUs from '@/components/about-us';
@@ -115,6 +116,7 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
       <CartDrawer />
+      <FreeProductPicker />
       <WhatsAppButton />
       <ScrollToTopButton />
 
