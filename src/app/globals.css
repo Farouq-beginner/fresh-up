@@ -359,6 +359,31 @@ html {
   will-change: transform, opacity;
 }
 
+/* Wave animation keyframes */
+@keyframes waveMove1 {
+  0% { background-position: 0% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes waveMove2 {
+  0% { background-position: -200% 0; }
+  100% { background-position: 0% 0; }
+}
+
+@keyframes waveMove3 {
+  0% { background-position: 0% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 /* 3D card shine effect */
 .card-shine {
   position: relative;

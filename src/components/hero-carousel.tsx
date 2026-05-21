@@ -34,7 +34,6 @@ export default function HeroCarousel() {
   const [direction, setDirection] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isDragging = useRef(false);
 
   const next = useCallback(() => {
     setDirection(1);
@@ -62,7 +61,6 @@ export default function HeroCarousel() {
   }, [resetTimer]);
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
-    isDragging.current = false;
     if (Math.abs(info.offset.x) > 50 || Math.abs(info.velocity.x) > 300) {
       if (info.offset.x > 0 || info.velocity.x > 300) {
         prev();
@@ -81,7 +79,7 @@ export default function HeroCarousel() {
       onMouseLeave={() => { setIsPaused(false); resetTimer(); }}
     >
       {/* Slides Container */}
-      <div className="relative w-full h-[40vh] sm:h-[50vh] md:h-[65vh] lg:h-[85vh] overflow-hidden">
+      <div className="relative w-full h-[35vh] sm:h-[50vh] md:h-[65vh] lg:h-[80vh] overflow-hidden">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={current}
@@ -99,7 +97,6 @@ export default function HeroCarousel() {
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.15}
-            onDragStart={() => { isDragging.current = true; }}
             onDragEnd={handleDragEnd}
           >
             <div className="absolute inset-0">
@@ -110,36 +107,36 @@ export default function HeroCarousel() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Content overlay */}
+        {/* Content overlay - compact for mobile */}
         <div className="absolute inset-0 flex items-end z-10 pointer-events-none">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 sm:pb-20 md:pb-24 w-full">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-8 sm:pb-20 md:pb-24 w-full">
             <AnimatePresence mode="wait">
-              <motion.div key={current} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease: 'easeOut' }}>
-                <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-2.5 sm:px-4 py-1 sm:py-2 mb-2 sm:mb-4">
-                  <span className="text-sm sm:text-lg">🍹</span>
-                  <span className="text-white/90 text-[10px] sm:text-sm font-bold tracking-wide">MINUMAN BUAH SEGAR #1</span>
+              <motion.div key={current} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: 'easeOut' }}>
+                <div className="inline-flex items-center gap-1 sm:gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-2 sm:px-4 py-0.5 sm:py-2 mb-1 sm:mb-4">
+                  <span className="text-[10px] sm:text-lg">🍹</span>
+                  <span className="text-white/90 text-[8px] sm:text-sm font-bold tracking-wide">MINUMAN BUAH SEGAR #1</span>
                 </div>
-                <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white mb-1 sm:mb-3 leading-tight">{slides[current].title}</h2>
-                <p className="text-xs sm:text-base md:text-lg text-white/75 max-w-lg">{slides[current].subtitle}</p>
+                <h2 className="text-sm sm:text-3xl md:text-5xl lg:text-6xl font-black text-white mb-0.5 sm:mb-3 leading-tight">{slides[current].title}</h2>
+                <p className="text-[9px] sm:text-base md:text-lg text-white/75 max-w-lg">{slides[current].subtitle}</p>
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
-        {/* Nav arrows */}
-        <button onClick={() => { prev(); resetTimer(); }} className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-sm hover:bg-black/50 border border-white/10 flex items-center justify-center transition-all group" aria-label="Previous">
-          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white/70 group-hover:text-white transition-colors" />
+        {/* Nav arrows - smaller on mobile */}
+        <button onClick={() => { prev(); resetTimer(); }} className="absolute left-1 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-6 h-6 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-sm hover:bg-black/50 border border-white/10 flex items-center justify-center transition-all group" aria-label="Previous">
+          <ChevronLeft className="h-3 w-3 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white/70 group-hover:text-white transition-colors" />
         </button>
-        <button onClick={() => { next(); resetTimer(); }} className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-sm hover:bg-black/50 border border-white/10 flex items-center justify-center transition-all group" aria-label="Next">
-          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white/70 group-hover:text-white transition-colors" />
+        <button onClick={() => { next(); resetTimer(); }} className="absolute right-1 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-6 h-6 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-sm hover:bg-black/50 border border-white/10 flex items-center justify-center transition-all group" aria-label="Next">
+          <ChevronRight className="h-3 w-3 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white/70 group-hover:text-white transition-colors" />
         </button>
 
         {/* Progress bar */}
-        <div className="absolute bottom-3 sm:bottom-4 left-0 right-0 z-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 sm:gap-3">
+        <div className="absolute bottom-2 sm:bottom-4 left-0 right-0 z-20">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-1.5 sm:gap-3">
               {slides.map((_, i) => (
-                <button key={i} onClick={() => { goTo(i); resetTimer(); }} className="relative flex-1 h-1.5 rounded-full overflow-hidden">
+                <button key={i} onClick={() => { goTo(i); resetTimer(); }} className="relative flex-1 h-1 sm:h-1.5 rounded-full overflow-hidden">
                   <div className="absolute inset-0 bg-white/20 rounded-full" />
                   {i === current ? (
                     <motion.div className="absolute inset-y-0 left-0 bg-white rounded-full" initial={{ width: '0%' }} animate={{ width: isPaused ? '0%' : '100%' }} transition={{ duration: 4, ease: 'linear' }} key={`p-${current}-${isPaused ? 'p' : 'r'}`} />
@@ -153,56 +150,41 @@ export default function HeroCarousel() {
         </div>
       </div>
 
-      {/* Animated Wave Section - positioned below the carousel */}
-      <div className="relative w-full bg-white" style={{ marginTop: '-1px' }}>
-        <div className="relative w-full overflow-hidden" style={{ height: '100px' }}>
+      {/* Animated Wave Divider - overlaps the carousel bottom */}
+      <div className="relative w-full -mt-8 sm:-mt-16 md:-mt-20 z-10 pointer-events-none">
+        <div className="relative w-full h-[60px] sm:h-[100px] md:h-[140px] overflow-hidden">
           {/* Wave Layer 1 - back (green tint, slow) */}
-          <motion.svg
-            className="absolute bottom-0 left-0"
-            style={{ width: '200%', height: '100px' }}
-            viewBox="0 0 2880 120"
-            preserveAspectRatio="none"
-            fill="none"
-            animate={{ x: ['0%', '-25%'] }}
-            transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-          >
-            <path
-              d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 C1680,100 1920,20 2160,60 C2400,100 2640,20 2880,60 L2880,120 L0,120 Z"
-              fill="rgba(34,197,94,0.08)"
-            />
-          </motion.svg>
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,40 C180,80 360,0 540,40 C720,80 900,0 1080,40 C1260,80 1440,20 1440,40 L1440,120 L0,120 Z' fill='rgba(34,197,94,0.12)'/%3E%3C/svg%3E")`,
+              backgroundSize: '200% 100%',
+              backgroundRepeat: 'repeat-x',
+              animation: 'waveMove1 12s linear infinite',
+            }}
+          />
 
-          {/* Wave Layer 2 - middle (white semi, medium) */}
-          <motion.svg
-            className="absolute bottom-0 left-0"
-            style={{ width: '200%', height: '100px' }}
-            viewBox="0 0 2880 120"
-            preserveAspectRatio="none"
-            fill="none"
-            animate={{ x: ['-25%', '0%'] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-          >
-            <path
-              d="M0,75 C200,40 400,100 600,65 C800,30 1000,95 1200,65 C1400,35 1600,100 1800,65 C2000,30 2200,95 2400,65 C2600,35 2800,80 2880,75 L2880,120 L0,120 Z"
-              fill="rgba(255,255,255,0.5)"
-            />
-          </motion.svg>
+          {/* Wave Layer 2 - middle (light green, medium) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,55 C160,25 320,85 480,55 C640,25 800,85 960,55 C1120,25 1280,85 1440,55 L1440,120 L0,120 Z' fill='rgba(34,197,94,0.08)'/%3E%3C/svg%3E")`,
+              backgroundSize: '200% 100%',
+              backgroundRepeat: 'repeat-x',
+              animation: 'waveMove2 8s linear infinite',
+            }}
+          />
 
-          {/* Wave Layer 3 - front (solid white, fast) */}
-          <motion.svg
-            className="absolute bottom-0 left-0"
-            style={{ width: '200%', height: '100px' }}
-            viewBox="0 0 2880 120"
-            preserveAspectRatio="none"
-            fill="none"
-            animate={{ x: ['0%', '-25%'] }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-          >
-            <path
-              d="M0,90 C180,65 360,110 540,85 C720,60 900,105 1080,85 C1260,65 1440,100 1620,85 C1800,70 1980,105 2160,85 C2340,65 2520,100 2700,85 C2820,75 2880,90 2880,90 L2880,120 L0,120 Z"
-              fill="white"
-            />
-          </motion.svg>
+          {/* Wave Layer 3 - front (white solid, fast) - this is the main visible wave */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath d='M0,70 C200,40 400,95 600,65 C800,35 1000,90 1200,65 C1350,50 1400,80 1440,70 L1440,120 L0,120 Z' fill='white'/%3E%3C/svg%3E")`,
+              backgroundSize: '200% 100%',
+              backgroundRepeat: 'repeat-x',
+              animation: 'waveMove3 6s linear infinite',
+            }}
+          />
         </div>
       </div>
     </section>

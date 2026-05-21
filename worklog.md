@@ -20,3 +20,29 @@ Stage Summary:
 - Product white box: removed by ensuring zero padding/margin on card container
 - Promo mobile: reduced to compact layout with smaller sizes
 - Checkout: full promo code support with 3 valid codes (FRESHUP-B2G1, FRESHUP-HEMAT20, FRESHUP-FLASH)
+
+---
+Task ID: 2
+Agent: main
+Task: Fix waves again (invisible on white bg), shrink mobile layout, adjust carousel for mobile
+
+Work Log:
+- Diagnosed wave disappearance: waves were white/semi-transparent on white background = invisible
+- Root cause: waves need to OVERLAP the carousel bottom to be visible (white waves against dark photo)
+- Rewrote wave section: used CSS keyframe animations with background-image SVG data URIs instead of framer-motion SVG (more reliable)
+- Added negative margin-top (-mt-8 to -mt-20) to pull wave container up over the carousel bottom
+- Wave animation uses background-position animation (waveMove1/2/3 keyframes) for smooth continuous scrolling
+- 3 wave layers: green tint (12s), lighter green (8s), solid white (6s) - all visible against the dark carousel bottom
+- Added scrollbar-hide CSS utility class for horizontal scroll promo cards on mobile
+- Shrunk carousel overlay text for mobile: badge 8px, title 14px, subtitle 9px, arrows 24px, progress bar 4px
+- Reduced carousel height for mobile: h-[35vh] instead of h-[40vh]
+- Promo section: horizontal scrollable cards on mobile (200px width each), grid on desktop
+- Features section: 4-column grid on mobile with tiny icons (28px) and 7px text, full size on desktop
+- Product catalog: smaller image areas (h-28 vs h-72), compact info (9px prices, 7px descriptions)
+- All sections now have proper mobile-first responsive sizing with sm: breakpoints for desktop
+
+Stage Summary:
+- Waves now visible: overlap carousel bottom with negative margin, CSS keyframe background animation
+- Mobile layout: all sections (carousel, features, promo, products) fully optimized for mobile with compact sizing
+- Desktop layout: unchanged full-size experience with sm: breakpoints
+- Promo mobile: horizontal scroll cards instead of vertical stack
