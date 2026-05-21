@@ -3,14 +3,17 @@
 import { create } from 'zustand';
 import { Product, CartItemType, AppView } from './types';
 
+export type PromoDialogType = null | 'b2g1' | 'diskon20' | 'flash';
+
 interface AppState {
   view: AppView;
   selectedProduct: Product | null;
   cart: CartItemType[];
   cartOpen: boolean;
   sessionId: string;
-  freeProductPickerOpen: boolean;
+  activePromoDialog: PromoDialogType;
   b2g1PromoClaimed: boolean;
+  promoDialogConfirmed: boolean;
 
   // Actions
   setView: (view: AppView) => void;
@@ -26,8 +29,9 @@ interface AppState {
   getFreeItemCount: () => number;
   addFreeItem: (product: Product) => void;
   removeFreeItem: (productId: string) => void;
-  setFreeProductPickerOpen: (open: boolean) => void;
+  setActivePromoDialog: (dialog: PromoDialogType) => void;
   setB2g1PromoClaimed: (claimed: boolean) => void;
+  setPromoDialogConfirmed: (confirmed: boolean) => void;
 }
 
 function generateId(): string {
@@ -57,15 +61,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   cart: [],
   cartOpen: false,
   sessionId: '',
-  freeProductPickerOpen: false,
+  activePromoDialog: null,
   b2g1PromoClaimed: false,
+  promoDialogConfirmed: false,
 
   setView: (view) => set({ view }),
   selectProduct: (product) => set({ selectedProduct: product, view: product ? 'product' : 'home' }),
   setCartOpen: (open) => set({ cartOpen: open }),
   setCart: (items) => set({ cart: items }),
-  setFreeProductPickerOpen: (open) => set({ freeProductPickerOpen: open }),
+  setActivePromoDialog: (dialog) => set({ activePromoDialog: dialog }),
   setB2g1PromoClaimed: (claimed) => set({ b2g1PromoClaimed: claimed }),
+  setPromoDialogConfirmed: (confirmed) => set({ promoDialogConfirmed: confirmed }),
 
   addToCart: (product, quantity = 1) => {
     const { cart } = get();
@@ -143,14 +149,15 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({
         cart: [...cart.filter((item) => !item.isFreeItem), { id: generateId(), productId: product.id, quantity: 1, product, isFreeItem: true }],
         b2g1PromoClaimed: true,
+        activePromoDialog: null,
       });
     } else {
       set({
         cart: [...cart, { id: generateId(), productId: product.id, quantity: 1, product, isFreeItem: true }],
         b2g1PromoClaimed: true,
+        activePromoDialog: null,
       });
     }
-    set({ freeProductPickerOpen: false });
   },
 
   removeFreeItem: (productId) => {

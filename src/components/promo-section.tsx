@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Clock, Gift, Percent, Check, Copy, Sparkles, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useAppStore } from '@/lib/store';
 
 const promos = [
   {
@@ -12,7 +11,7 @@ const promos = [
     icon: Gift,
     emoji: '🎉',
     title: 'Beli 2 Gratis 1',
-    description: 'Khusus minggu ini! Beli 2 botol FreshUp gratis 1 botol pilihan Anda.',
+    description: 'Beli 2 botol FreshUp gratis 1 botol pilihan Anda. Gunakan kode saat checkout!',
     gradient: 'from-amber-400 via-orange-500 to-red-500',
     shadowColor: 'shadow-orange-500/30',
     bgGradient: 'from-orange-50 to-amber-50',
@@ -27,7 +26,7 @@ const promos = [
     icon: Percent,
     emoji: '💰',
     title: 'Diskon 20% Paket Hemat',
-    description: 'Beli paket 6 botol dan dapatkan diskon 20%. Semakin banyak semakin hemat!',
+    description: 'Beli paket 6 botol dan dapatkan diskon 20%. Gunakan kode saat checkout!',
     gradient: 'from-emerald-400 via-green-500 to-teal-600',
     shadowColor: 'shadow-green-500/30',
     bgGradient: 'from-green-50 to-emerald-50',
@@ -68,55 +67,21 @@ const itemVariants = {
 };
 
 export default function PromoSection() {
-  const [claimedPromos, setClaimedPromos] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const { setFreeProductPickerOpen, cart, getCartCount } = useAppStore();
-
-  const handleClaim = (promoId: string, code: string) => {
-    if (promoId === 'b2g1') {
-      // Special handling for B2G1 - open free product picker
-      const cartCount = getCartCount();
-      if (cartCount < 2) {
-        toast.error('Minimal 2 produk di keranjang!', {
-          description: 'Tambahkan minimal 2 produk ke keranjang untuk menggunakan promo Beli 2 Gratis 1.',
-          duration: 4000,
-        });
-        return;
-      }
-      setClaimedPromos(prev => new Set(prev).add(promoId));
-      navigator.clipboard.writeText(code).catch(() => {});
-      setFreeProductPickerOpen(true);
-      toast.success('Promo Beli 2 Gratis 1 aktif! 🎉', {
-        description: 'Pilih 1 produk yang ingin Anda dapatkan gratis!',
-        duration: 4000,
-      });
-      return;
-    }
-
-    navigator.clipboard.writeText(code).then(() => {
-      setClaimedPromos(prev => new Set(prev).add(promoId));
-      setCopiedId(promoId);
-      toast.success('Kode promo berhasil diklaim! 🎉', {
-        description: `Kode "${code}" disalin ke clipboard. Gunakan saat checkout!`,
-        duration: 4000,
-      });
-      setTimeout(() => setCopiedId(null), 2000);
-    }).catch(() => {
-      setClaimedPromos(prev => new Set(prev).add(promoId));
-      toast.success('Kode promo berhasil diklaim! 🎉', {
-        description: `Gunakan kode "${code}" saat checkout untuk mendapatkan diskon!`,
-        duration: 5000,
-      });
-    });
-  };
 
   const handleCopyCode = (code: string, promoId: string) => {
     navigator.clipboard.writeText(code).then(() => {
       setCopiedId(promoId);
-      toast.success('Kode disalin!', { description: code });
+      toast.success('Kode promo disalin! 📋', {
+        description: `Gunakan kode "${code}" saat checkout untuk mendapatkan promo!`,
+        duration: 4000,
+      });
       setTimeout(() => setCopiedId(null), 2000);
     }).catch(() => {
-      toast.info(`Kode promo: ${code}`);
+      toast.info(`Kode promo: ${code}`, {
+        description: 'Gunakan kode ini saat checkout!',
+        duration: 5000,
+      });
     });
   };
 
@@ -158,7 +123,6 @@ export default function PromoSection() {
         >
           {promos.map((promo, i) => {
             const Icon = promo.icon;
-            const isClaimed = claimedPromos.has(promo.id);
             return (
               <motion.div
                 key={promo.id}
@@ -180,45 +144,17 @@ export default function PromoSection() {
                     <p className="text-[8px] text-gray-500 leading-tight">{promo.description}</p>
                   </div>
 
-                  {/* Claim button or Code reveal */}
+                  {/* Copy code button */}
                   <div className="shrink-0">
-                    {!isClaimed ? (
-                      <button
-                        onClick={() => handleClaim(promo.id, promo.code)}
-                        className={`flex items-center gap-1 bg-gradient-to-r ${promo.gradient} text-white font-bold text-[9px] px-3 py-1.5 rounded-lg shadow-md`}
-                      >
-                        <Zap className="h-2.5 w-2.5" />
-                        Klaim
-                      </button>
-                    ) : (
-                      <div className="flex items-center gap-1">
-                        <div className={`flex items-center gap-1 bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 border ${promo.borderColor}`}>
-                          <Sparkles className={`h-2.5 w-2.5 ${promo.iconColor}`} />
-                          <span className="text-[8px] font-mono font-bold text-gray-700">{promo.code}</span>
-                        </div>
-                        <button
-                          onClick={() => handleCopyCode(promo.code, promo.id)}
-                          className="p-1 rounded-lg bg-white/80 hover:bg-white border border-gray-200 transition-colors"
-                        >
-                          {copiedId === promo.id ? <Check className="h-2.5 w-2.5 text-green-600" /> : <Copy className="h-2.5 w-2.5 text-gray-400" />}
-                        </button>
-                      </div>
-                    )}
+                    <button
+                      onClick={() => handleCopyCode(promo.code, promo.id)}
+                      className={`flex items-center gap-1 bg-gradient-to-r ${promo.gradient} text-white font-bold text-[9px] px-3 py-1.5 rounded-lg shadow-md`}
+                    >
+                      {copiedId === promo.id ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
+                      {copiedId === promo.id ? 'Disalin' : 'Salin'}
+                    </button>
                   </div>
                 </div>
-
-                {/* Mobile: Claimed status badge */}
-                {isClaimed && (
-                  <div className="flex sm:hidden items-center gap-1 px-2.5 pb-2">
-                    <div className="flex items-center gap-1 bg-green-50 text-green-600 rounded-full px-2 py-0.5">
-                      <Check className="h-2 w-2" />
-                      <span className="text-[7px] font-bold">Sudah Diklaim</span>
-                    </div>
-                    <span className="text-[7px] text-gray-400">
-                      {promo.id === 'b2g1' ? 'Pilih produk gratis!' : 'Gunakan kode saat checkout'}
-                    </span>
-                  </div>
-                )}
 
                 {/* Desktop: full card layout */}
                 {/* Top visual area */}
@@ -247,62 +183,25 @@ export default function PromoSection() {
                     {promo.description}
                   </p>
 
-                  {/* Code - HIDDEN until claimed */}
-                  <AnimatePresence mode="wait">
-                    {isClaimed ? (
-                      <motion.div
-                        key="code"
-                        initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                        animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
-                        exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className={`flex-1 flex items-center gap-2 bg-white/70 backdrop-blur-sm rounded-xl px-4 py-2.5 border ${promo.borderColor}`}>
-                            <Sparkles className={`h-4 w-4 ${promo.iconColor} shrink-0`} />
-                            <span className="text-sm font-mono font-bold text-gray-700 truncate">{promo.code}</span>
-                          </div>
-                          <button
-                            onClick={() => handleCopyCode(promo.code, promo.id)}
-                            className="shrink-0 p-2 rounded-xl bg-white/70 hover:bg-white border border-gray-200 transition-colors"
-                            title="Salin kode"
-                          >
-                            {copiedId === promo.id ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-gray-500" />}
-                          </button>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="hidden"
-                        initial={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="mb-4"
-                      >
-                        <div className="flex items-center gap-2 bg-gray-100/60 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-gray-200/60">
-                          <EyeOff className="h-4 w-4 text-gray-400 shrink-0" />
-                          <span className="text-sm text-gray-400 font-medium">Klaim untuk melihat kode</span>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* Promo code - always visible */}
+                  <div className="flex items-center gap-2 mb-5">
+                    <div className={`flex-1 flex items-center gap-2 bg-white/70 backdrop-blur-sm rounded-xl px-4 py-2.5 border ${promo.borderColor}`}>
+                      <Sparkles className={`h-4 w-4 ${promo.iconColor} shrink-0`} />
+                      <span className="text-sm font-mono font-bold text-gray-700 truncate">{promo.code}</span>
+                    </div>
+                    <button
+                      onClick={() => handleCopyCode(promo.code, promo.id)}
+                      className="shrink-0 p-2 rounded-xl bg-white/70 hover:bg-white border border-gray-200 transition-colors"
+                      title="Salin kode"
+                    >
+                      {copiedId === promo.id ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4 text-gray-500" />}
+                    </button>
+                  </div>
 
-                  {/* Claim button */}
-                  <motion.button
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => handleClaim(promo.id, promo.code)}
-                    disabled={isClaimed}
-                    className={`inline-flex items-center gap-2 font-bold text-sm px-6 py-3 rounded-2xl shadow-lg transition-all duration-300 ${
-                      isClaimed
-                        ? 'bg-green-100 text-green-700 shadow-none cursor-default border border-green-200'
-                        : `bg-gradient-to-r ${promo.gradient} text-white ${promo.shadowColor} hover:shadow-xl`
-                    }`}
-                  >
-                    {isClaimed ? (
-                      <><Check className="h-4 w-4" /> Sudah Diklaim</>
-                    ) : (
-                      <><Zap className="h-4 w-4" /> Klaim Sekarang</>
-                    )}
-                  </motion.button>
+                  {/* Hint text */}
+                  <p className="text-xs text-gray-400">
+                    💡 Salin kode dan gunakan saat checkout
+                  </p>
                 </div>
               </motion.div>
             );

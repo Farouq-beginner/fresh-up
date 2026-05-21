@@ -9,6 +9,7 @@ import ProductCatalog from '@/components/product-catalog';
 import ProductDetail from '@/components/product-detail';
 import CartDrawer from '@/components/cart-drawer';
 import FreeProductPicker from '@/components/free-product-picker';
+import PromoConfirmDialog from '@/components/promo-confirm-dialog';
 import CheckoutView from '@/components/checkout-view';
 import OrderHistory from '@/components/order-history';
 import AboutUs from '@/components/about-us';
@@ -117,6 +118,7 @@ export default function HomePage() {
       <Header />
       <CartDrawer />
       <FreeProductPicker />
+      <PromoConfirmDialog />
       <WhatsAppButton />
       <ScrollToTopButton />
 

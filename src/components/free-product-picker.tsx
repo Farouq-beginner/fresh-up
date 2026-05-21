@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Gift, X, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +15,9 @@ import { PRODUCTS } from '@/lib/types';
 import { toast } from 'sonner';
 
 export default function FreeProductPicker() {
-  const { freeProductPickerOpen, setFreeProductPickerOpen, addFreeItem, cart } = useAppStore();
+  const { activePromoDialog, setActivePromoDialog, addFreeItem, setPromoDialogConfirmed, cart } = useAppStore();
+
+  const isOpen = activePromoDialog === 'b2g1';
 
   // Get product IDs already in cart (non-free) so we can highlight them
   const cartProductIds = cart.filter(i => !i.isFreeItem).map(i => i.productId);
@@ -24,6 +25,7 @@ export default function FreeProductPicker() {
   const handleSelectFree = (productId: string) => {
     const product = PRODUCTS.find(p => p.id === productId);
     if (!product) return;
+    setPromoDialogConfirmed(true);
     addFreeItem(product);
     toast.success('Produk gratis dipilih! 🎉', {
       description: `${product.name} ditambahkan GRATIS ke keranjang Anda!`,
@@ -32,11 +34,11 @@ export default function FreeProductPicker() {
   };
 
   const handleClose = () => {
-    setFreeProductPickerOpen(false);
+    setActivePromoDialog(null);
   };
 
   return (
-    <Dialog open={freeProductPickerOpen} onOpenChange={setFreeProductPickerOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
       <DialogContent className="sm:max-w-lg rounded-2xl p-0 overflow-hidden">
         {/* Header with gradient */}
         <div className="relative bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 px-6 pt-6 pb-8">
