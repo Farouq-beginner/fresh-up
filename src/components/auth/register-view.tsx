@@ -101,53 +101,22 @@ export default function RegisterView() {
       {/* Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-green-50" />
 
-      {/* Decorative Floating Elements */}
-      <motion.div
-        className="absolute top-16 right-16 w-80 h-80 bg-orange-200/30 rounded-full blur-3xl"
-        animate={{
-          x: [0, -30, 20, 0],
-          y: [0, 20, -15, 0],
-          scale: [1, 1.08, 0.95, 1],
-        }}
-        transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-24 left-8 w-72 h-72 bg-green-200/30 rounded-full blur-3xl"
-        animate={{
-          x: [0, 25, -15, 0],
-          y: [0, -20, 10, 0],
-          scale: [1, 0.95, 1.1, 1],
-        }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-1/3 right-1/3 w-56 h-56 bg-emerald-200/20 rounded-full blur-2xl"
-        animate={{
-          x: [0, 10, -20, 0],
-          y: [0, -15, 5, 0],
-        }}
-        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      {/* Decorative Floating Elements - CSS animations */}
+      <div className="absolute top-16 right-16 w-80 h-80 bg-orange-200/30 rounded-full blur-3xl animate-blob-2" />
+      <div className="absolute bottom-24 left-8 w-72 h-72 bg-green-200/30 rounded-full blur-3xl animate-blob-1" />
+      <div className="absolute bottom-1/3 right-1/3 w-56 h-56 bg-emerald-200/20 rounded-full blur-2xl animate-blob-1" style={{ animationDelay: '3s', animationDuration: '11s' }} />
 
-      {/* Small floating dots */}
+      {/* Small floating dots - CSS animations */}
       {[...Array(6)].map((_, i) => (
-        <motion.div
+        <div
           key={i}
-          className="absolute w-2 h-2 rounded-full"
+          className="absolute w-2 h-2 rounded-full animate-dot-float"
           style={{
             top: `${20 + i * 12}%`,
             right: `${8 + i * 14}%`,
             background: i % 2 === 0 ? 'rgba(251, 146, 60, 0.3)' : 'rgba(34, 197, 94, 0.3)',
-          }}
-          animate={{
-            y: [0, -12, 0],
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 3.5 + i * 0.4,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: i * 0.3,
+            animationDelay: `${i * 0.3}s`,
+            animationDuration: `${3.5 + i * 0.4}s`,
           }}
         />
       ))}

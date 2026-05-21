@@ -78,53 +78,22 @@ export default function LoginView() {
       {/* Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-orange-50" />
 
-      {/* Decorative Floating Elements */}
-      <motion.div
-        className="absolute top-20 left-10 w-72 h-72 bg-green-200/30 rounded-full blur-3xl"
-        animate={{
-          x: [0, 30, -20, 0],
-          y: [0, -25, 15, 0],
-          scale: [1, 1.1, 0.95, 1],
-        }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-20 right-10 w-96 h-96 bg-orange-200/30 rounded-full blur-3xl"
-        animate={{
-          x: [0, -25, 20, 0],
-          y: [0, 20, -15, 0],
-          scale: [1, 0.95, 1.1, 1],
-        }}
-        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute top-1/3 right-1/4 w-48 h-48 bg-emerald-200/20 rounded-full blur-2xl"
-        animate={{
-          x: [0, 15, -10, 0],
-          y: [0, -20, 10, 0],
-        }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      {/* Decorative Floating Elements - CSS animations */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-green-200/30 rounded-full blur-3xl animate-blob-1" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-orange-200/30 rounded-full blur-3xl animate-blob-2" />
+      <div className="absolute top-1/3 right-1/4 w-48 h-48 bg-emerald-200/20 rounded-full blur-2xl animate-blob-1" style={{ animationDelay: '2s', animationDuration: '10s' }} />
 
-      {/* Small floating dots */}
+      {/* Small floating dots - CSS animations */}
       {[...Array(6)].map((_, i) => (
-        <motion.div
+        <div
           key={i}
-          className="absolute w-2 h-2 rounded-full"
+          className="absolute w-2 h-2 rounded-full animate-dot-float"
           style={{
             top: `${15 + i * 14}%`,
             left: `${10 + i * 15}%`,
             background: i % 2 === 0 ? 'rgba(34, 197, 94, 0.3)' : 'rgba(251, 146, 60, 0.3)',
-          }}
-          animate={{
-            y: [0, -15, 0],
-            opacity: [0.3, 0.7, 0.3],
-          }}
-          transition={{
-            duration: 3 + i * 0.5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: i * 0.4,
+            animationDelay: `${i * 0.4}s`,
+            animationDuration: `${3 + i * 0.5}s`,
           }}
         />
       ))}

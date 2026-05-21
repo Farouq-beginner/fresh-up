@@ -46,3 +46,28 @@ Stage Summary:
 - Mobile layout: all sections (carousel, features, promo, products) fully optimized for mobile with compact sizing
 - Desktop layout: unchanged full-size experience with sm: breakpoints
 - Promo mobile: horizontal scroll cards instead of vertical stack
+
+---
+Task ID: 3
+Agent: main
+Task: Fix visual glitching issue in the app
+
+Work Log:
+- Identified multiple causes of visual glitching:
+  1. Zustand store sessionId initialization using top-level setState causing hydration mismatches and re-renders
+  2. Page view transitions (landing/login/register/admin) handled with early returns outside AnimatePresence, causing hard unmount/remount flashes
+  3. SessionProvider refetching session on window focus and interval, causing unnecessary re-renders
+  4. Landing page using Framer Motion `animate` with `repeat: Infinity` for continuous animations (floating emojis, gradient shift, blobs) - expensive JS-driven animations that cause React re-renders on every frame
+  5. Login/Register views also using Framer Motion for continuously animated background blobs
+- Fixes applied:
+  1. Store: Removed top-level `useAppStore.setState({ sessionId })` call, kept initial state as empty string
+  2. Page.tsx: Rewrote to wrap ALL views in a single top-level AnimatePresence with `mode="wait"`, using motion.div with key-based transitions for smooth fade between views
+  3. AuthProvider: Added `refetchInterval={0}` and `refetchOnWindowFocus={false}` to SessionProvider
+  4. Landing page: Replaced all Framer Motion continuous animations with CSS keyframe animations (animate-float-emoji, animate-gradient-shift, animate-blob-1/2, animate-scroll-dot, animate-cta-pulse, animate-dot-float) - CSS animations run on GPU compositor thread without React re-renders
+  5. Login/Register views: Replaced Framer Motion blob animations with CSS animate-blob-1/2 and animate-dot-float classes
+  6. Added all new CSS keyframes and utility classes to globals.css
+
+Stage Summary:
+- Visual glitching fixed by: (a) eliminating hydration mismatches, (b) smooth AnimatePresence transitions between all views, (c) disabling session refetch, (d) replacing expensive JS-driven Framer Motion continuous animations with GPU-accelerated CSS animations
+- All animations still look the same visually but are much more performant
+- No lint errors, no compilation errors

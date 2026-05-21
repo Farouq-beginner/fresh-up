@@ -413,3 +413,136 @@ html {
 .card-shine:hover::after {
   transform: rotate(30deg) translate(20%, 20%);
 }
+
+/* Landing page floating emoji animation */
+@keyframes floatEmoji {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-20px) rotate(10deg) scale(1.1);
+  }
+}
+
+@keyframes floatEmojiAlt {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-15px) rotate(-8deg) scale(1.05);
+  }
+}
+
+/* Landing page gradient shift */
+@keyframes gradientShift {
+  0%, 100% {
+    background: radial-gradient(ellipse at 20% 50%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(249,115,22,0.12) 0%, transparent 50%);
+  }
+  50% {
+    background: radial-gradient(ellipse at 80% 50%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 50%, rgba(249,115,22,0.12) 0%, transparent 50%);
+  }
+}
+
+/* Landing page blob float */
+@keyframes blobFloat1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(30px, -25px) scale(1.1);
+  }
+  50% {
+    transform: translate(-20px, 15px) scale(0.95);
+  }
+  75% {
+    transform: translate(10px, -10px) scale(1.05);
+  }
+}
+
+@keyframes blobFloat2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(-25px, 20px) scale(0.95);
+  }
+  50% {
+    transform: translate(20px, -15px) scale(1.1);
+  }
+  75% {
+    transform: translate(-10px, 5px) scale(1);
+  }
+}
+
+/* Landing page scroll indicator */
+@keyframes scrollDot {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(12px);
+  }
+}
+
+/* CTA pulse */
+@keyframes ctaPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Utility classes for landing animations */
+.animate-float-emoji {
+  animation: floatEmoji 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-emoji-alt {
+  animation: floatEmojiAlt 3.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-gradient-shift {
+  animation: gradientShift 8s ease-in-out infinite;
+  will-change: background;
+}
+
+.animate-blob-1 {
+  animation: blobFloat1 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-blob-2 {
+  animation: blobFloat2 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-scroll-dot {
+  animation: scrollDot 2s ease-in-out infinite;
+}
+
+.animate-cta-pulse {
+  animation: ctaPulse 3s ease-in-out infinite;
+}
+
+/* Small floating dots animation */
+@keyframes dotFloat {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-15px);
+    opacity: 0.7;
+  }
+}
+
+.animate-dot-float {
+  animation: dotFloat 3s ease-in-out infinite;
+  will-change: transform, opacity;
+}

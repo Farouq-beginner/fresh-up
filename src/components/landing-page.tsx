@@ -114,6 +114,7 @@ const testimonials = [
 
 const floatingEmojis = ['🍊', '🍓', '🥭', '🍋', '🥝', '🍇'];
 
+// Stagger animation for lists (one-time, not continuous)
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -140,41 +141,25 @@ export default function LandingPage() {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-orange-50" />
-        <motion.div
-          className="absolute inset-0"
-          animate={{
-            background: [
-              'radial-gradient(ellipse at 20% 50%, rgba(34,197,94,0.15) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, rgba(249,115,22,0.15) 0%, transparent 50%)',
-              'radial-gradient(ellipse at 80% 50%, rgba(34,197,94,0.15) 0%, transparent 50%), radial-gradient(ellipse at 20% 50%, rgba(249,115,22,0.15) 0%, transparent 50%)',
-            ],
-          }}
-          transition={{ duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
-        />
+        {/* CSS-based gradient shift instead of Framer Motion animate */}
+        <div className="absolute inset-0 animate-gradient-shift" />
 
-        {/* Floating fruit emojis */}
+        {/* Floating fruit emojis - CSS animations instead of Framer Motion */}
         {floatingEmojis.map((emoji, i) => (
-          <motion.div
+          <div
             key={i}
-            className="absolute text-3xl sm:text-4xl md:text-5xl select-none pointer-events-none"
+            className={`absolute text-3xl sm:text-4xl md:text-5xl select-none pointer-events-none ${
+              i % 2 === 0 ? 'animate-float-emoji' : 'animate-float-emoji-alt'
+            }`}
             style={{
               left: `${10 + i * 15}%`,
               top: `${15 + (i % 3) * 25}%`,
-            }}
-            animate={{
-              y: [0, -20, 0],
-              rotate: [0, 10, -10, 0],
-              scale: [1, 1.1, 1],
-            }}
-            transition={{
-              duration: 3 + i * 0.5,
-              repeat: Infinity,
-              repeatType: 'reverse',
-              ease: 'easeInOut',
-              delay: i * 0.3,
+              animationDelay: `${i * 0.4}s`,
+              animationDuration: `${3 + i * 0.5}s`,
             }}
           >
             {emoji}
-          </motion.div>
+          </div>
         ))}
 
         {/* Hero Content */}
@@ -244,20 +229,12 @@ export default function LandingPage() {
             </Button>
           </motion.div>
 
-          {/* Scroll indicator */}
-          <motion.div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          >
+          {/* Scroll indicator - CSS animation */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
             <div className="w-6 h-10 rounded-full border-2 border-gray-300 flex items-start justify-center p-1.5">
-              <motion.div
-                className="w-1.5 h-1.5 rounded-full bg-gray-400"
-                animate={{ y: [0, 12, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              />
+              <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-scroll-dot" />
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -401,7 +378,7 @@ export default function LandingPage() {
 
       {/* ===== STATS SECTION ===== */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-green-500 to-green-600 relative overflow-hidden">
-        {/* Decorative elements */}
+        {/* Decorative elements - static, no animation */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10 text-6xl">🍊</div>
           <div className="absolute bottom-10 right-10 text-6xl">🍓</div>
@@ -515,21 +492,19 @@ export default function LandingPage() {
 
       {/* ===== FINAL CTA SECTION ===== */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-orange-50 via-white to-green-50 relative overflow-hidden">
-        {/* Decorative floating elements */}
-        <motion.div
-          className="absolute top-10 right-[10%] text-5xl opacity-30 select-none"
-          animate={{ y: [0, -15, 0], rotate: [0, 5, -5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        {/* Decorative floating elements - CSS animation */}
+        <div
+          className="absolute top-10 right-[10%] text-5xl opacity-30 select-none animate-float-emoji"
+          style={{ animationDuration: '5s' }}
         >
           🍊
-        </motion.div>
-        <motion.div
-          className="absolute bottom-10 left-[10%] text-5xl opacity-30 select-none"
-          animate={{ y: [0, -15, 0], rotate: [0, -5, 5, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+        </div>
+        <div
+          className="absolute bottom-10 left-[10%] text-5xl opacity-30 select-none animate-float-emoji-alt"
+          style={{ animationDuration: '4s', animationDelay: '1s' }}
         >
           🍓
-        </motion.div>
+        </div>
 
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center relative z-10">
           <motion.div
@@ -538,14 +513,10 @@ export default function LandingPage() {
             viewport={{ once: true, margin: '-100px' }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100/80 text-green-700 text-sm font-semibold mb-6"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100/80 text-green-700 text-sm font-semibold mb-6 animate-cta-pulse">
               <Heart className="w-4 h-4 fill-green-500 text-green-500" />
               Mulai Gaya Hidup Sehatmu
-            </motion.div>
+            </div>
 
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">
               Siap Merasakan <br className="hidden sm:block" />

@@ -168,8 +168,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 }));
 
-// Initialize sessionId on client side only
-if (typeof window !== 'undefined') {
-  const sessionId = getSessionId();
-  useAppStore.setState({ sessionId });
+// SessionId is initialized lazily via the useSessionInit hook to avoid hydration mismatches
+export function useSessionInit() {
+  const sessionId = useAppStore((s) => s.sessionId);
+  if (typeof window !== 'undefined' && !sessionId) {
+    const id = getSessionId();
+    if (id) useAppStore.setState({ sessionId: id });
+  }
 }

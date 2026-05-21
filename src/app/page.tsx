@@ -1,7 +1,6 @@
 'use client';
 
 import { useAppStore } from '@/lib/store';
-import { Button } from '@/components/ui/button';
 import Header from '@/components/header';
 import HeroCarousel from '@/components/hero-carousel';
 import FeaturesSection from '@/components/features-section';
@@ -101,121 +100,105 @@ function ScrollToTopButton() {
   );
 }
 
-
-
-const pageTransition = {
-  initial: { opacity: 0, y: 20, scale: 0.98, filter: 'blur(6px)' },
-  animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
-  exit: { opacity: 0, y: -10, scale: 0.99, filter: 'blur(3px)' },
-  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+// Smooth fade transition for all view changes
+const viewTransition = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
 };
 
-const homeTransition = {
-  initial: { opacity: 0, filter: 'blur(4px)' },
-  animate: { opacity: 1, filter: 'blur(0px)' },
-  exit: { opacity: 0, filter: 'blur(3px)' },
-  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+// Slide + fade for inner shop views
+const shopPageTransition = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
 };
 
 export default function HomePage() {
   const view = useAppStore((s) => s.view);
 
-  // Admin dashboard is a standalone full-page experience
-  if (view === 'admin') {
-    return <AdminDashboard />;
-  }
-
-  // Landing page is a standalone full-page experience
-  if (view === 'landing') {
-    return <LandingPage />;
-  }
-
-  // Login and Register are standalone full-page experiences
-  if (view === 'login') {
-    return (
-      <AnimatePresence mode="wait">
-        <motion.div
-          key="login"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <LoginView />
-        </motion.div>
-      </AnimatePresence>
-    );
-  }
-
-  if (view === 'register') {
-    return (
-      <AnimatePresence mode="wait">
-        <motion.div
-          key="register"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <RegisterView />
-        </motion.div>
-      </AnimatePresence>
-    );
-  }
+  // Full-page standalone views (landing, login, register, admin)
+  const isStandaloneView = view === 'landing' || view === 'login' || view === 'register' || view === 'admin';
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Header />
-      <CartDrawer />
-      <FreeProductPicker />
-      <PromoConfirmDialog />
-      <WhatsAppButton />
-      <ScrollToTopButton />
+    <AnimatePresence mode="wait">
+      {/* ===== STANDALONE FULL-PAGE VIEWS ===== */}
+      {view === 'landing' && (
+        <motion.div key="landing" {...viewTransition}>
+          <LandingPage />
+        </motion.div>
+      )}
 
-      <main className="flex-1 pt-16">
-        <AnimatePresence mode="wait">
-          {view === 'home' && (
-            <motion.div key="home" {...homeTransition}>
-              {/* Spotify-like carousel at the top */}
-              <HeroCarousel />
-              {/* Features */}
-              <FeaturesSection />
-              {/* Promo section above products */}
-              <PromoSection />
-              {/* Product catalog */}
-              <ProductCatalog />
-            </motion.div>
-          )}
+      {view === 'login' && (
+        <motion.div key="login" {...viewTransition}>
+          <LoginView />
+        </motion.div>
+      )}
 
+      {view === 'register' && (
+        <motion.div key="register" {...viewTransition}>
+          <RegisterView />
+        </motion.div>
+      )}
 
+      {view === 'admin' && (
+        <motion.div key="admin" {...viewTransition}>
+          <AdminDashboard />
+        </motion.div>
+      )}
 
-          {view === 'product' && (
-            <motion.div key="product" {...pageTransition}>
-              <ProductDetail />
-            </motion.div>
-          )}
+      {/* ===== MAIN SHOP LAYOUT ===== */}
+      {!isStandaloneView && (
+        <motion.div key="shop" {...viewTransition} className="min-h-screen flex flex-col bg-white">
+          <Header />
+          <CartDrawer />
+          <FreeProductPicker />
+          <PromoConfirmDialog />
+          <WhatsAppButton />
+          <ScrollToTopButton />
 
-          {view === 'checkout' && (
-            <motion.div key="checkout" {...pageTransition}>
-              <CheckoutView />
-            </motion.div>
-          )}
+          <main className="flex-1 pt-16">
+            <AnimatePresence mode="wait">
+              {view === 'home' && (
+                <motion.div key="home" {...shopPageTransition}>
+                  <HeroCarousel />
+                  <FeaturesSection />
+                  <PromoSection />
+                  <ProductCatalog />
+                </motion.div>
+              )}
 
-          {view === 'orders' && (
-            <motion.div key="orders" {...pageTransition}>
-              <OrderHistory />
-            </motion.div>
-          )}
+              {view === 'product' && (
+                <motion.div key="product" {...shopPageTransition}>
+                  <ProductDetail />
+                </motion.div>
+              )}
 
-          {view === 'about' && (
-            <motion.div key="about" {...pageTransition}>
-              <AboutUs />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+              {view === 'checkout' && (
+                <motion.div key="checkout" {...shopPageTransition}>
+                  <CheckoutView />
+                </motion.div>
+              )}
 
-      <Footer />
-    </div>
+              {view === 'orders' && (
+                <motion.div key="orders" {...shopPageTransition}>
+                  <OrderHistory />
+                </motion.div>
+              )}
+
+              {view === 'about' && (
+                <motion.div key="about" {...shopPageTransition}>
+                  <AboutUs />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+
+          <Footer />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
