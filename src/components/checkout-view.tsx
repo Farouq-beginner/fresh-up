@@ -68,15 +68,11 @@ export default function CheckoutView() {
         setAppliedPromo(pendingPromo);
         setPendingPromo(null);
         setPromoDialogConfirmed(false);
-        toast.success('Kode promo berhasil diterapkan!', {
-          description: `${pendingPromo.label}${pendingPromo.type === 'b2g1' ? '' : ` — Hemat Rp ${Math.round(subtotal * pendingPromo.discount / 100).toLocaleString('id-ID')}`}`,
-        });
       } else if (pendingPromo) {
         setPendingPromo(null);
         if (pendingPromo.type === 'b2g1') {
           freeItems.forEach(item => removeFreeItem(item.productId));
         }
-        toast.info('Promo dibatalkan');
       }
     }
     prevDialogRef.current = activePromoDialog;
