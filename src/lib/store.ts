@@ -56,7 +56,7 @@ function getSessionId(): string {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  view: 'home',
+  view: 'landing',
   selectedProduct: null,
   cart: [],
   cartOpen: false,

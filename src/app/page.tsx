@@ -1,6 +1,7 @@
 'use client';
 
 import { useAppStore } from '@/lib/store';
+import { Button } from '@/components/ui/button';
 import Header from '@/components/header';
 import HeroCarousel from '@/components/hero-carousel';
 import FeaturesSection from '@/components/features-section';
@@ -13,7 +14,11 @@ import PromoConfirmDialog from '@/components/promo-confirm-dialog';
 import CheckoutView from '@/components/checkout-view';
 import OrderHistory from '@/components/order-history';
 import AboutUs from '@/components/about-us';
+import AdminDashboard from '@/components/admin-dashboard';
 import Footer from '@/components/footer';
+import LandingPage from '@/components/landing-page';
+import LoginView from '@/components/auth/login-view';
+import RegisterView from '@/components/auth/register-view';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, ArrowUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -96,6 +101,8 @@ function ScrollToTopButton() {
   );
 }
 
+
+
 const pageTransition = {
   initial: { opacity: 0, y: 20, scale: 0.98, filter: 'blur(6px)' },
   animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
@@ -112,6 +119,49 @@ const homeTransition = {
 
 export default function HomePage() {
   const view = useAppStore((s) => s.view);
+
+  // Admin dashboard is a standalone full-page experience
+  if (view === 'admin') {
+    return <AdminDashboard />;
+  }
+
+  // Landing page is a standalone full-page experience
+  if (view === 'landing') {
+    return <LandingPage />;
+  }
+
+  // Login and Register are standalone full-page experiences
+  if (view === 'login') {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key="login"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <LoginView />
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
+
+  if (view === 'register') {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key="register"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <RegisterView />
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -136,6 +186,8 @@ export default function HomePage() {
               <ProductCatalog />
             </motion.div>
           )}
+
+
 
           {view === 'product' && (
             <motion.div key="product" {...pageTransition}>

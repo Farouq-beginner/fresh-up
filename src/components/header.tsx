@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { ShoppingBag, Menu, Home, ShoppingBagIcon, Tag, ClipboardList } from 'lucide-react';
+import { ShoppingBag, Menu, Home, ShoppingBagIcon, Tag, ClipboardList, LogOut, User, Shield } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSession, signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -26,6 +27,8 @@ export default function Header() {
   const { setView, setCartOpen, selectProduct } = useAppStore();
   const cartCount = useAppStore((s) => s.cart.reduce((c, i) => c + i.quantity, 0));
   const view = useAppStore((s) => s.view);
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as { role?: string })?.role === 'ADMIN';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
@@ -301,8 +304,48 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Cart + Mobile Menu */}
+          {/* Cart + Auth + Mobile Menu */}
           <div className="flex items-center gap-2">
+            {/* Auth - Desktop */}
+            {session?.user ? (
+              <div className="hidden md:flex items-center gap-2">
+                {isAdmin && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setView('admin')}
+                    className="text-orange-600 hover:bg-orange-50 hover:text-orange-700 font-semibold rounded-xl"
+                  >
+                    <Shield className="h-4 w-4 mr-1" />
+                    Admin
+                  </Button>
+                )}
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-xl border border-green-100">
+                  <User className="h-4 w-4 text-green-600" />
+                  <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{session.user.name}</span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => { signOut({ redirect: false }); setView('landing'); }}
+                  className="hover:bg-red-50 rounded-xl h-9 w-9"
+                  title="Keluar"
+                >
+                  <LogOut className="h-4 w-4 text-red-500" />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setView('login')}
+                className="hidden md:flex rounded-xl border-green-200 text-green-600 hover:bg-green-50 font-semibold"
+              >
+                <User className="h-4 w-4 mr-1" />
+                Masuk
+              </Button>
+            )}
+
             {/* Cart Button */}
             <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
               <Button
@@ -359,6 +402,53 @@ export default function Header() {
                   <p className="text-green-100 text-sm mt-2">Segarnya Hidup Sehat</p>
                 </div>
                 <div className="flex flex-col gap-1 p-4">
+                  {/* Auth section in mobile */}
+                  {session?.user ? (
+                    <div className="mb-4 p-3 bg-green-50 rounded-xl border border-green-100">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                          <User className="h-4 w-4 text-green-700" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-green-700 truncate">{session.user.name}</p>
+                          <p className="text-xs text-green-600 truncate">{session.user.email}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        {isAdmin && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => { setMobileMenuOpen(false); setView('admin'); }}
+                            className="flex-1 text-orange-600 border-orange-200 hover:bg-orange-50 text-xs h-8"
+                          >
+                            <Shield className="h-3 w-3 mr-1" />
+                            Admin
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => { signOut({ redirect: false }); setMobileMenuOpen(false); setView('landing'); }}
+                          className="flex-1 text-red-600 border-red-200 hover:bg-red-50 text-xs h-8"
+                        >
+                          <LogOut className="h-3 w-3 mr-1" />
+                          Keluar
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mb-4">
+                      <Button
+                        onClick={() => { setMobileMenuOpen(false); setView('login'); }}
+                        className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl"
+                      >
+                        <User className="h-4 w-4 mr-2" />
+                        Masuk Akun
+                      </Button>
+                    </div>
+                  )}
+
                   {navLinks.map((link, i) => {
                     const Icon = link.icon;
                     const isPesanan = link.section === '';

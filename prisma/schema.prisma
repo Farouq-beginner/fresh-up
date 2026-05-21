@@ -7,6 +7,55 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  password      String    // hashed password
+  role          String    @default("USER") // USER or ADMIN
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
 model Product {
   id          String   @id @default(cuid())
   name        String
@@ -29,11 +78,32 @@ model Product {
   orderItems  OrderItem[]
 }
 
+model Promo {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  title       String
+  description String
+  type        String   // percent, fixed, b2g1
+  discount    Int      @default(0) // percentage or fixed amount
+  minPurchase Int      @default(0)
+  maxUses     Int      @default(0) // 0 = unlimited
+  usedCount   Int      @default(0)
+  isActive    Boolean  @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  terms       String   // JSON string of terms array
+  emoji       String   @default("🎉")
+  gradient    String   @default("from-green-500 to-emerald-600")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model CartItem {
   id        String   @id @default(cuid())
   sessionId String   // Session-based cart (no auth required)
   productId String
   quantity  Int      @default(1)
+  isFreeItem Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -43,7 +113,8 @@ model CartItem {
 
 model Order {
   id            String      @id @default(cuid())
-  sessionId     String
+  sessionId     String?
+  userId        String?
   customerName  String
   customerEmail String
   customerPhone String
@@ -52,13 +123,17 @@ model Order {
   postalCode    String
   total         Int         // Total in IDR
   shipping      Int         @default(0) // Shipping cost
+  promoCode     String?
+  promoDiscount Int         @default(0)
   status        String      @default("pending") // pending, confirmed, shipped, delivered
   paymentMethod String      @default("cod")     // cod, transfer
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   items         OrderItem[]
+  user          User?       @relation(fields: [userId], references: [id])
 
   @@index([sessionId])
+  @@index([userId])
 }
 
 model OrderItem {
@@ -67,6 +142,7 @@ model OrderItem {
   productId String
   quantity  Int
   price     Int      // Price at time of purchase
+  isFreeItem Boolean @default(false)
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
