@@ -33,6 +33,24 @@ export default function LoginView() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  /**
+   * Fetch user profile from the server API.
+   * This is more reliable than getSession() right after signIn()
+   * because it uses the server-side session which is always consistent.
+   */
+  const fetchUserProfile = async (): Promise<{ name: string; email: string; role: string } | null> => {
+    try {
+      const res = await fetch('/api/user/profile');
+      if (res.ok) {
+        const data = await res.json();
+        return { name: data.name || '', email: data.email || '', role: data.role || 'USER' };
+      }
+    } catch {
+      // Profile API failed, fall back to session
+    }
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -51,11 +69,24 @@ export default function LoginView() {
       });
 
       if (result?.ok) {
-        // Force session refresh so useSession picks it up
-        const session = await getSession();
-        const role = (session?.user as { role?: string })?.role || 'USER';
-        const name = session?.user?.name || '';
-        const emailVal = session?.user?.email || '';
+        // Try to get user data - prefer profile API (most reliable), then session
+        let name = '';
+        let emailVal = '';
+        let role = 'USER';
+
+        // First: try the profile API (uses server-side session, always fresh)
+        const profile = await fetchUserProfile();
+        if (profile && profile.name) {
+          name = profile.name;
+          emailVal = profile.email;
+          role = profile.role;
+        } else {
+          // Fallback: try getSession()
+          const session = await getSession();
+          role = (session?.user as { role?: string })?.role || 'USER';
+          name = session?.user?.name || '';
+          emailVal = session?.user?.email || '';
+        }
 
         // Set auth state in Zustand for immediate UI update
         setAuth({ name, email: emailVal, role });

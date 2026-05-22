@@ -24,7 +24,7 @@ const navLinks = [
 ];
 
 export default function Header() {
-  const { setView, setCartOpen, selectProduct, clearAuth } = useAppStore();
+  const { setView, setCartOpen, selectProduct, clearAuth, setAuth } = useAppStore();
   const cartCount = useAppStore((s) => s.cart.reduce((c, i) => c + i.quantity, 0));
   const view = useAppStore((s) => s.view);
   // Use Zustand auth state for immediate UI updates
@@ -40,6 +40,25 @@ export default function Header() {
   const navInProgressRef = useRef(false);
   const pendingScrollRef = useRef<string | null>(null);
   const scrollPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const profileFetchedRef = useRef(false);
+
+  // Self-healing: if authenticated but name is empty, fetch from profile API
+  useEffect(() => {
+    if (isAuthenticated && !userName && !profileFetchedRef.current) {
+      profileFetchedRef.current = true;
+      fetch('/api/user/profile')
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (data?.name) {
+            setAuth({ name: data.name, email: data.email || userEmail, role: data.role || userRole });
+          }
+        })
+        .catch(() => {
+          // Silently fail - useSessionSync will retry
+          profileFetchedRef.current = false;
+        });
+    }
+  }, [isAuthenticated, userName, setAuth, userEmail, userRole]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -324,9 +343,9 @@ export default function Header() {
                   title="Lihat Profil"
                 >
                   <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
-                    <span className="text-[10px] font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : 'U'}</span>
+                    <span className="text-[10px] font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : 'U')}</span>
                   </div>
-                  <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{userName}</span>
+                  <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{userName || userEmail || 'User'}</span>
                 </motion.button>
                 <Button
                   variant="ghost"
@@ -415,10 +434,10 @@ export default function Header() {
                       >
                         <div className="flex items-center gap-2">
                           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
-                            <span className="text-sm font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : 'U'}</span>
+                            <span className="text-sm font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : 'U')}</span>
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-green-700 truncate">{userName}</p>
+                            <p className="text-sm font-bold text-green-700 truncate">{userName || 'Memuat...'}</p>
                             <p className="text-xs text-green-600 truncate">{userEmail}</p>
                           </div>
                         </div>

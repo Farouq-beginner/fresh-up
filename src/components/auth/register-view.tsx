@@ -83,14 +83,29 @@ export default function RegisterView() {
       });
 
       if (result?.ok) {
-        // Force session refresh so useSession picks it up
-        const session = await getSession();
-        const role = (session?.user as { role?: string })?.role || 'USER';
-        const sessName = session?.user?.name || name.trim();
-        const sessEmail = session?.user?.email || email.trim();
+        // Get user data reliably - try profile API first, then session, then form data
+        let authName = name.trim(); // Always have the form name as ultimate fallback
+        let authEmail = email.trim();
+        let authRole = 'USER';
+
+        try {
+          const profileRes = await fetch('/api/user/profile');
+          if (profileRes.ok) {
+            const profileData = await profileRes.json();
+            if (profileData.name) authName = profileData.name;
+            if (profileData.email) authEmail = profileData.email;
+            if (profileData.role) authRole = profileData.role;
+          }
+        } catch {
+          // Profile API failed, try session
+          const session = await getSession();
+          if (session?.user?.name) authName = session.user.name;
+          if (session?.user?.email) authEmail = session.user.email;
+          authRole = (session?.user as { role?: string })?.role || 'USER';
+        }
 
         // Set auth state in Zustand for immediate UI update
-        setAuth({ name: sessName, email: sessEmail, role });
+        setAuth({ name: authName, email: authEmail, role: authRole });
 
         toast.success('Akun berhasil dibuat! 🎉');
         setView('home');

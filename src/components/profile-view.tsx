@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { signOut } from 'next-auth/react';
 import Image from 'next/image';
@@ -69,6 +69,25 @@ export default function ProfileView() {
   const [saving, setSaving] = useState(false);
   const [orders, setOrders] = useState<OrderData[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const profileFetchedRef = useRef(false);
+
+  // Self-healing: fetch profile from API if name is missing
+  useEffect(() => {
+    if (isAuthenticated && !userName && !profileFetchedRef.current) {
+      profileFetchedRef.current = true;
+      fetch('/api/user/profile')
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (data?.name) {
+            setAuth({ name: data.name, email: data.email || userEmail, role: data.role || userRole });
+            setEditName(data.name);
+          }
+        })
+        .catch(() => {
+          profileFetchedRef.current = false;
+        });
+    }
+  }, [isAuthenticated, userName, setAuth, userEmail, userRole]);
 
   // Fetch user orders
   useEffect(() => {
@@ -175,13 +194,13 @@ export default function ProfileView() {
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white shadow-lg border-4 border-white flex items-center justify-center overflow-hidden">
                   <div className="w-full h-full bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
                     <span className="text-3xl sm:text-4xl font-bold text-green-600">
-                      {userName ? userName.charAt(0).toUpperCase() : 'U'}
+                      {userName ? userName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : 'U')}
                     </span>
                   </div>
                 </div>
                 <div className="flex-1 pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">{userName || 'User'}</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">{userName || userEmail || 'User'}</h1>
                     {isAdmin && (
                       <Badge className="bg-orange-100 text-orange-700 border-orange-200 text-xs font-semibold">
                         <Shield className="h-3 w-3 mr-1" />
