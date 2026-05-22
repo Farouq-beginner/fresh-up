@@ -11,6 +11,7 @@ import { useAppStore } from '@/lib/store';
  * 1. On mount, `initFromStorage()` loads auth from localStorage (instant, no loading flash)
  * 2. NextAuth session check runs asynchronously
  *    - If authenticated: validate/update store with session data
+ *      BUT only overwrite name/email if the session has a value (don't clear existing data)
  *    - If unauthenticated: apply a GRACE PERIOD before clearing auth
  *      (prevents race condition where NextAuth hasn't caught up after login)
  * 3. View redirects are handled ONLY in page.tsx, not here
@@ -41,34 +42,41 @@ export function useSessionSync() {
       hasSeenAuthenticated.current = true;
 
       const role = (session.user as { role?: string }).role || 'USER';
-      const name = session.user.name || '';
-      const email = session.user.email || '';
+      const sessionName = session.user.name || '';
+      const sessionEmail = session.user.email || '';
 
-      if (name) {
-        // Session has the name - update auth with full data
-        setAuth({ name, email, role });
+      // Read current store state to avoid overwriting with empty values
+      const currentState = useAppStore.getState();
+      const storeName = currentState.userName;
+      const storeEmail = currentState.userEmail;
+
+      // Use the best available data: prefer session if it has values, otherwise keep store
+      const finalName = sessionName || storeName;
+      const finalEmail = sessionEmail || storeEmail;
+
+      if (finalName) {
+        // We have a name from either source - update auth with the best data
+        setAuth({ name: finalName, email: finalEmail, role });
       } else {
-        // Session is authenticated but name is missing - self-heal from profile API
-        const storeName = useAppStore.getState().userName;
-        if (!storeName && !profileFetchAttempted.current) {
+        // Neither session nor store has a name - self-heal from profile API
+        if (!profileFetchAttempted.current) {
           profileFetchAttempted.current = true;
-          // Fetch from profile API to get the name
           fetch('/api/user/profile')
             .then((res) => res.ok ? res.json() : null)
             .then((data) => {
               if (data?.name) {
-                setAuth({ name: data.name, email: data.email || email, role: data.role || role });
+                setAuth({ name: data.name, email: data.email || finalEmail, role: data.role || role });
               } else {
                 // Even profile API didn't have the name - just set what we have
-                setAuth({ name: '', email, role });
+                setAuth({ name: '', email: finalEmail, role });
               }
             })
             .catch(() => {
-              setAuth({ name: '', email, role });
+              setAuth({ name: '', email: finalEmail, role });
             });
         } else {
-          // Store already has a name or we already tried - just update the rest
-          setAuth({ name: storeName, email, role });
+          // Already tried fetching - just update with what we have
+          setAuth({ name: storeName, email: storeEmail, role });
         }
       }
     } else if (status === 'unauthenticated') {
@@ -86,8 +94,24 @@ export function useSessionSync() {
             // Re-check after the grace period
             const currentState = useAppStore.getState();
             if (currentState.isAuthenticated && !hasSeenAuthenticated.current) {
-              // Still no confirmed session from NextAuth after grace period - session is truly invalid
-              clearAuth();
+              // Still no confirmed session from NextAuth after grace period
+              // Try one more time to self-heal from the profile API before clearing
+              fetch('/api/user/profile')
+                .then((res) => res.ok ? res.json() : null)
+                .then((data) => {
+                  if (data?.name) {
+                    // Profile API worked! The session might just be stale
+                    // Don't clear auth - keep the user logged in
+                    setAuth({ name: data.name, email: data.email || currentState.userEmail, role: data.role || currentState.userRole });
+                    hasSeenAuthenticated.current = true; // Prevent future clearing
+                  } else {
+                    // Profile API also failed - session is truly invalid
+                    clearAuth();
+                  }
+                })
+                .catch(() => {
+                  clearAuth();
+                });
             }
           }, remainingTime + 1000); // Add 1s buffer
           return () => clearTimeout(timer);

@@ -42,6 +42,13 @@ export default function Header() {
   const scrollPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const profileFetchedRef = useRef(false);
 
+  // Reset profile fetch flag when auth state changes
+  useEffect(() => {
+    if (!isAuthenticated) {
+      profileFetchedRef.current = false;
+    }
+  }, [isAuthenticated]);
+
   // Self-healing: if authenticated but name is empty, fetch from profile API
   useEffect(() => {
     if (isAuthenticated && !userName && !profileFetchedRef.current) {

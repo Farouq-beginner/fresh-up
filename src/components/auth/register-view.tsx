@@ -95,13 +95,27 @@ export default function RegisterView() {
             if (profileData.name) authName = profileData.name;
             if (profileData.email) authEmail = profileData.email;
             if (profileData.role) authRole = profileData.role;
+          } else {
+            // Profile API returned error - try session
+            try {
+              const session = await getSession();
+              if (session?.user?.name) authName = session.user.name;
+              if (session?.user?.email) authEmail = session.user.email;
+              authRole = (session?.user as { role?: string })?.role || 'USER';
+            } catch {
+              // getSession failed too - use form data as fallback
+            }
           }
         } catch {
-          // Profile API failed, try session
-          const session = await getSession();
-          if (session?.user?.name) authName = session.user.name;
-          if (session?.user?.email) authEmail = session.user.email;
-          authRole = (session?.user as { role?: string })?.role || 'USER';
+          // Profile fetch failed - try session, then use form data
+          try {
+            const session = await getSession();
+            if (session?.user?.name) authName = session.user.name;
+            if (session?.user?.email) authEmail = session.user.email;
+            authRole = (session?.user as { role?: string })?.role || 'USER';
+          } catch {
+            // Use form data as fallback (already set above)
+          }
         }
 
         // Set auth state in Zustand for immediate UI update

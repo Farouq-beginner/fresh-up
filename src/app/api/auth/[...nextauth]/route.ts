@@ -40,10 +40,28 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.role = (user as { role: string }).role;
         token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+      }
+      // When client calls update(), refresh user data from the database
+      if (trigger === 'update') {
+        try {
+          const dbUser = await db.user.findUnique({
+            where: { id: token.id as string || token.sub },
+            select: { name: true, email: true, role: true },
+          });
+          if (dbUser) {
+            token.name = dbUser.name;
+            token.email = dbUser.email;
+            token.role = dbUser.role;
+          }
+        } catch {
+          // If DB lookup fails, keep existing token data
+        }
       }
       return token;
     },
@@ -51,6 +69,9 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         (session.user as { role?: string }).role = token.role as string;
         (session.user as { id?: string }).id = token.id as string;
+        // Ensure name and email come from the token (which may have been refreshed)
+        session.user.name = token.name as string;
+        session.user.email = token.email as string;
       }
       return session;
     },

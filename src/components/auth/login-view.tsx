@@ -69,23 +69,41 @@ export default function LoginView() {
       });
 
       if (result?.ok) {
-        // Try to get user data - prefer profile API (most reliable), then session
+        // Try to get user data - prefer profile API (most reliable), then session, then form data
         let name = '';
-        let emailVal = '';
+        let emailVal = email.trim(); // Always have the form email as baseline
         let role = 'USER';
 
         // First: try the profile API (uses server-side session, always fresh)
         const profile = await fetchUserProfile();
         if (profile && profile.name) {
           name = profile.name;
-          emailVal = profile.email;
+          emailVal = profile.email || emailVal;
           role = profile.role;
         } else {
           // Fallback: try getSession()
-          const session = await getSession();
-          role = (session?.user as { role?: string })?.role || 'USER';
-          name = session?.user?.name || '';
-          emailVal = session?.user?.email || '';
+          try {
+            const session = await getSession();
+            if (session?.user) {
+              role = (session.user as { role?: string })?.role || 'USER';
+              name = session.user.name || '';
+              emailVal = session.user.email || emailVal;
+            }
+          } catch {
+            // getSession failed too
+          }
+        }
+
+        // Final fallback: if we still don't have a name, try profile API again after a short delay
+        // (the session cookie might not be fully established yet)
+        if (!name) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          const retryProfile = await fetchUserProfile();
+          if (retryProfile?.name) {
+            name = retryProfile.name;
+            emailVal = retryProfile.email || emailVal;
+            role = retryProfile.role;
+          }
         }
 
         // Set auth state in Zustand for immediate UI update

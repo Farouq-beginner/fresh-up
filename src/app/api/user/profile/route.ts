@@ -1,13 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { getToken } from 'next-auth/jwt';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { db } from '@/lib/db';
 
-export async function PUT(req: NextRequest) {
+/**
+ * Get the authenticated user's email from the session.
+ * Tries getServerSession first, then falls back to getToken (JWT).
+ * This handles cases where getServerSession fails in App Router Route Handlers.
+ */
+async function getAuthenticatedEmail(req: NextRequest): Promise<string | null> {
+  // Method 1: Try getServerSession (standard approach)
   try {
     const session = await getServerSession(authOptions);
+    if (session?.user?.email) {
+      return session.user.email;
+    }
+  } catch {
+    // getServerSession failed, try fallback
+  }
 
-    if (!session?.user?.email) {
+  // Method 2: Try getToken from JWT (reads directly from cookies)
+  try {
+    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+    if (token?.email) {
+      return token.email as string;
+    }
+  } catch {
+    // getToken also failed
+  }
+
+  return null;
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    const email = await getAuthenticatedEmail(req);
+
+    if (!email) {
       return NextResponse.json({ error: 'Tidak terautentikasi' }, { status: 401 });
     }
 
@@ -19,7 +49,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const updatedUser = await db.user.update({
-      where: { email: session.user.email },
+      where: { email },
       data: { name: name.trim() },
     });
 
@@ -28,6 +58,7 @@ export async function PUT(req: NextRequest) {
       name: updatedUser.name,
       email: updatedUser.email,
       role: updatedUser.role,
+      createdAt: updatedUser.createdAt,
     });
   } catch (error) {
     console.error('Profile update error:', error);
@@ -35,16 +66,16 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const email = await getAuthenticatedEmail(req);
 
-    if (!session?.user?.email) {
+    if (!email) {
       return NextResponse.json({ error: 'Tidak terautentikasi' }, { status: 401 });
     }
 
     const user = await db.user.findUnique({
-      where: { email: session.user.email },
+      where: { email },
       select: {
         id: true,
         name: true,

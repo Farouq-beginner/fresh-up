@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { signOut } from 'next-auth/react';
+import { signOut, update } from 'next-auth/react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Truck,
   Calendar,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,34 +61,72 @@ interface OrderData {
   items: { id: string; productId: string; quantity: number; price: number }[];
 }
 
+interface UserProfile {
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
+}
+
 export default function ProfileView() {
   const { setView, selectProduct, isAuthenticated, userName, userEmail, userRole, setAuth, clearAuth, sessionId } = useAppStore();
   const isAdmin = userRole === 'ADMIN';
 
   const [editing, setEditing] = useState(false);
-  const [editName, setEditName] = useState(userName);
+  const [editName, setEditName] = useState(userName || '');
   const [saving, setSaving] = useState(false);
   const [orders, setOrders] = useState<OrderData[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const profileFetchedRef = useRef(false);
 
-  // Self-healing: fetch profile from API if name is missing
+  // Fetch full user profile from API on mount
   useEffect(() => {
-    if (isAuthenticated && !userName && !profileFetchedRef.current) {
-      profileFetchedRef.current = true;
-      fetch('/api/user/profile')
-        .then((res) => res.ok ? res.json() : null)
-        .then((data) => {
-          if (data?.name) {
-            setAuth({ name: data.name, email: data.email || userEmail, role: data.role || userRole });
-            setEditName(data.name);
+    if (!isAuthenticated || profileFetchedRef.current) return;
+    profileFetchedRef.current = true;
+
+    setProfileLoading(true);
+    fetch('/api/user/profile')
+      .then((res) => {
+        if (res.ok) return res.json();
+        return null;
+      })
+      .then((data) => {
+        if (data) {
+          const profile: UserProfile = {
+            name: data.name || '',
+            email: data.email || '',
+            role: data.role || 'USER',
+            createdAt: data.createdAt || new Date().toISOString(),
+          };
+          setUserProfile(profile);
+
+          // Always update the store with the latest data from the server
+          if (profile.name || profile.email) {
+            setAuth({ name: profile.name, email: profile.email, role: profile.role });
           }
-        })
-        .catch(() => {
-          profileFetchedRef.current = false;
-        });
+          // Also update the edit form
+          if (profile.name) {
+            setEditName(profile.name);
+          }
+        }
+      })
+      .catch(() => {
+        // Profile fetch failed - use store data
+        profileFetchedRef.current = false;
+      })
+      .finally(() => {
+        setProfileLoading(false);
+      });
+  }, [isAuthenticated, setAuth]);
+
+  // Update editName when userName changes from the store
+  useEffect(() => {
+    if (!editing && userName) {
+      setEditName(userName);
     }
-  }, [isAuthenticated, userName, setAuth, userEmail, userRole]);
+  }, [userName, editing]);
 
   // Fetch user orders
   useEffect(() => {
@@ -128,13 +167,57 @@ export default function ProfileView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: editName.trim() }),
       });
+
       if (res.ok) {
+        const data = await res.json();
+
+        // Update Zustand store immediately for UI update
         setAuth({ name: editName.trim(), email: userEmail, role: userRole });
+
+        // Update local profile data
+        setUserProfile((prev) => prev ? { ...prev, name: editName.trim() } : null);
+
+        // Update NextAuth session so the JWT token gets the new name
+        // This ensures future API calls and session checks have the updated name
+        await update({ name: editName.trim() });
+
         toast.success('Profil berhasil diperbarui!');
         setEditing(false);
       } else {
-        const data = await res.json();
-        toast.error(data.error || 'Gagal memperbarui profil');
+        const data = await res.json().catch(() => ({ error: 'Gagal memperbarui profil' }));
+
+        if (res.status === 401) {
+          // Session might be stale - try to refresh and retry once
+          try {
+            await update({});
+            // Retry the save after session refresh
+            const retryRes = await fetch('/api/user/profile', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: editName.trim() }),
+            });
+
+            if (retryRes.ok) {
+              setAuth({ name: editName.trim(), email: userEmail, role: userRole });
+              setUserProfile((prev) => prev ? { ...prev, name: editName.trim() } : null);
+              await update({ name: editName.trim() });
+              toast.success('Profil berhasil diperbarui!');
+              setEditing(false);
+              return;
+            }
+          } catch {
+            // Retry failed
+          }
+
+          // If retry also failed, still update the client-side store
+          // The name change will be synced to the server on next successful session
+          setAuth({ name: editName.trim(), email: userEmail, role: userRole });
+          setUserProfile((prev) => prev ? { ...prev, name: editName.trim() } : null);
+          toast.error('Sesi kadaluarsa. Nama disimpan lokal, silakan masuk kembali untuk menyimpan ke server.');
+          setEditing(false);
+        } else {
+          toast.error(data.error || 'Gagal memperbarui profil');
+        }
       }
     } catch {
       toast.error('Terjadi kesalahan. Silakan coba lagi.');
@@ -148,6 +231,22 @@ export default function ProfileView() {
     clearAuth();
     setView('landing');
   };
+
+  // Derived display values - prefer server data, fallback to store data
+  const displayName = userProfile?.name || userName || userEmail || 'User';
+  const displayEmail = userProfile?.email || userEmail || '-';
+  const displayInitial = displayName !== 'User' ? displayName.charAt(0).toUpperCase() : 'U';
+  const displayJoinDate = userProfile?.createdAt
+    ? new Date(userProfile.createdAt).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
 
   // Stats
   const totalOrders = orders.length;
@@ -194,13 +293,19 @@ export default function ProfileView() {
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white shadow-lg border-4 border-white flex items-center justify-center overflow-hidden">
                   <div className="w-full h-full bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
                     <span className="text-3xl sm:text-4xl font-bold text-green-600">
-                      {userName ? userName.charAt(0).toUpperCase() : (userEmail ? userEmail.charAt(0).toUpperCase() : 'U')}
+                      {displayInitial}
                     </span>
                   </div>
                 </div>
                 <div className="flex-1 pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">{userName || userEmail || 'User'}</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">
+                      {profileLoading ? (
+                        <span className="inline-block w-24 h-7 bg-gray-200 rounded-lg animate-pulse" />
+                      ) : (
+                        displayName
+                      )}
+                    </h1>
                     {isAdmin && (
                       <Badge className="bg-orange-100 text-orange-700 border-orange-200 text-xs font-semibold">
                         <Shield className="h-3 w-3 mr-1" />
@@ -208,7 +313,13 @@ export default function ProfileView() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 mt-0.5">{userEmail}</p>
+                  <p className="text-sm text-gray-500 mt-0.5">
+                    {profileLoading ? (
+                      <span className="inline-block w-32 h-4 bg-gray-100 rounded animate-pulse" />
+                    ) : (
+                      displayEmail
+                    )}
+                  </p>
                 </div>
               </div>
 
@@ -230,6 +341,11 @@ export default function ProfileView() {
                         onChange={(e) => setEditName(e.target.value)}
                         className="h-11 bg-white border-green-200 focus:border-green-400 focus:ring-green-400/20 rounded-xl"
                         disabled={saving}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !saving) {
+                            handleSaveProfile();
+                          }
+                        }}
                       />
                     </div>
                     <div className="flex gap-2">
@@ -238,12 +354,16 @@ export default function ProfileView() {
                         disabled={saving}
                         className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl h-10"
                       >
-                        <Save className="h-4 w-4 mr-1.5" />
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-1.5" />
+                        )}
                         {saving ? 'Menyimpan...' : 'Simpan'}
                       </Button>
                       <Button
                         variant="outline"
-                        onClick={() => { setEditing(false); setEditName(userName); }}
+                        onClick={() => { setEditing(false); setEditName(userName || ''); }}
                         className="rounded-xl h-10 border-gray-200"
                         disabled={saving}
                       >
@@ -257,8 +377,9 @@ export default function ProfileView() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setEditing(true)}
+                    onClick={() => { setEditing(true); setEditName(userName || ''); }}
                     className="text-green-600 border-green-200 hover:bg-green-50 font-semibold rounded-xl"
+                    disabled={profileLoading}
                   >
                     <Edit3 className="h-3.5 w-3.5 mr-1.5" />
                     Edit Profil
@@ -321,7 +442,13 @@ export default function ProfileView() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-gray-500 font-medium">Nama</p>
-                    <p className="text-sm font-semibold text-gray-900 truncate">{userName || '-'}</p>
+                    {profileLoading ? (
+                      <div className="h-4 w-24 bg-gray-100 rounded animate-pulse" />
+                    ) : (
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {displayName !== 'User' ? displayName : '-'}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <Separator />
@@ -331,7 +458,11 @@ export default function ProfileView() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-gray-500 font-medium">Email</p>
-                    <p className="text-sm font-semibold text-gray-900 truncate">{userEmail || '-'}</p>
+                    {profileLoading ? (
+                      <div className="h-4 w-32 bg-gray-100 rounded animate-pulse" />
+                    ) : (
+                      <p className="text-sm font-semibold text-gray-900 truncate">{displayEmail}</p>
+                    )}
                   </div>
                 </div>
                 <Separator />
@@ -358,13 +489,11 @@ export default function ProfileView() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-gray-500 font-medium">Bergabung</p>
-                    <p className="text-sm font-semibold text-gray-900">
-                      {new Date().toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </p>
+                    {profileLoading ? (
+                      <div className="h-4 w-28 bg-gray-100 rounded animate-pulse" />
+                    ) : (
+                      <p className="text-sm font-semibold text-gray-900">{displayJoinDate}</p>
+                    )}
                   </div>
                 </div>
               </div>

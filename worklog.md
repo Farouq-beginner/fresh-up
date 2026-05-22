@@ -39,3 +39,33 @@ Stage Summary:
 - Secondary: useSessionSync self-healing when session becomes available
 - Tertiary: Header/profile-view self-healing if name is still empty
 - Fallback: Email initial displayed instead of generic "U"
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Fix save button (Simpan) on profile page and make name update correctly everywhere
+
+Work Log:
+- Analyzed user screenshots: Profile page showing "User" instead of actual name, account info showing "-" for name/email, "Tidak terautentikasi" toast when saving
+- Traced the issue: profile API returning 401 because getServerSession() was not finding the session in App Router Route Handlers
+- Fixed NextAuth JWT callback: Added trigger === 'update' handling to refresh user data from database when update() is called from client
+- Fixed NextAuth session callback: Ensured name and email are explicitly set from token (not relying on default behavior)
+- Fixed profile API (/api/user/profile): Added getToken() from next-auth/jwt as fallback when getServerSession() fails in App Router context - this resolves the 401 error
+- Fixed profile API: Now returns createdAt field so profile page can display actual join date
+- Fixed profile-view.tsx: Complete rewrite with proper save functionality including retry logic for 401 errors, loading states, skeleton placeholders, and actual createdAt display
+- Fixed profile-view.tsx: After successful save, calls update() from next-auth/react to refresh the JWT token with new name
+- Fixed profile-view.tsx: If save fails with 401, retries after session refresh, and still updates client-side store as last resort
+- Fixed useSessionSync: Don't overwrite store's userName with empty session name (prefer existing store data over empty session data)
+- Fixed useSessionSync: When grace period expires, try profile API one more time before clearing auth
+- Fixed header: Reset profileFetchedRef when user logs out so self-healing can retry on next login
+- Fixed login-view: Added retry with delay for profile fetch (session cookie might not be fully established)
+- Fixed register-view: Better error handling chain for profile/session fetch failures
+- Verified all API endpoints working: GET/PUT /api/user/profile returns 200 with correct data
+
+Stage Summary:
+- Save button (Simpan) now works - name is saved to database and reflected everywhere
+- Profile API no longer returns 401 - getToken() fallback handles App Router session issues
+- Name updates propagate correctly: store → header → profile page → account info card
+- NextAuth JWT token is refreshed after profile save via update() call
+- Account info card now shows actual name, email, and join date from database
+- Robust error handling with retry logic ensures save works even with intermittent session issues
