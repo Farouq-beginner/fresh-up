@@ -316,10 +316,18 @@ export default function Header() {
                     Admin
                   </Button>
                 )}
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-xl border border-green-100">
-                  <User className="h-4 w-4 text-green-600" />
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setView('profile')}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-xl border border-green-100 hover:bg-green-100 hover:border-green-200 transition-colors cursor-pointer"
+                  title="Lihat Profil"
+                >
+                  <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
+                    <span className="text-[10px] font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : 'U'}</span>
+                  </div>
                   <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{userName}</span>
-                </div>
+                </motion.button>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -400,16 +408,21 @@ export default function Header() {
                 <div className="flex flex-col gap-1 p-4">
                   {/* Auth section in mobile */}
                   {isAuthenticated ? (
-                    <div className="mb-4 p-3 bg-green-50 rounded-xl border border-green-100">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-                          <User className="h-4 w-4 text-green-700" />
+                    <div className="mb-4">
+                      <button
+                        onClick={() => { setMobileMenuOpen(false); setView('profile'); }}
+                        className="w-full p-3 bg-green-50 rounded-xl border border-green-100 hover:bg-green-100 hover:border-green-200 transition-colors text-left mb-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
+                            <span className="text-sm font-bold text-white">{userName ? userName.charAt(0).toUpperCase() : 'U'}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-green-700 truncate">{userName}</p>
+                            <p className="text-xs text-green-600 truncate">{userEmail}</p>
+                          </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-green-700 truncate">{userName}</p>
-                          <p className="text-xs text-green-600 truncate">{userEmail}</p>
-                        </div>
-                      </div>
+                      </button>
                       <div className="flex gap-2">
                         {isAdmin && (
                           <Button

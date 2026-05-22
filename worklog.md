@@ -71,3 +71,40 @@ Stage Summary:
 - Visual glitching fixed by: (a) eliminating hydration mismatches, (b) smooth AnimatePresence transitions between all views, (c) disabling session refetch, (d) replacing expensive JS-driven Framer Motion continuous animations with GPU-accelerated CSS animations
 - All animations still look the same visually but are much more performant
 - No lint errors, no compilation errors
+
+---
+Task ID: 4
+Agent: main
+Task: Fix header not showing user name after login, create profile page, make account icon clickable to navigate to profile
+
+Work Log:
+- Diagnosed root cause: Zustand store resets on page refresh, losing auth state (isAuthenticated, userName, etc.) even though NextAuth session is still valid
+- Created `/src/hooks/use-session-sync.ts` - a hook that syncs NextAuth session to Zustand store on mount and when session status changes
+- Updated `/src/components/auth-provider.tsx` - wrapped children with SessionSyncWrapper that calls useSessionSync() so all pages get the sync
+- Added 'profile' to AppView type in `/src/lib/types.ts`
+- Created `/src/components/profile-view.tsx` - full profile page with:
+  - Gradient banner with avatar (first letter of name)
+  - User info: name, email, role badge (Admin/Pembeli)
+  - Edit profile functionality (name update)
+  - Stats row: total orders, delivered orders, total spending
+  - Account details section with icons
+  - Recent orders list (last 3)
+  - Admin quick access card (for admin users)
+  - Logout button
+- Created `/src/app/api/user/profile/route.ts` - API endpoint for GET and PUT user profile
+- Updated `/src/components/header.tsx`:
+  - Desktop: User area changed from plain div to clickable motion.button with avatar initial, navigates to profile view
+  - Mobile: User area changed to clickable button that navigates to profile view
+  - Both show user's first letter avatar with gradient background
+- Updated `/src/app/page.tsx`:
+  - Added ProfileView import
+  - Removed 'admin' from standalone views (now uses shop layout with header/footer)
+  - Added profile view rendering in main shop layout
+  - Admin view now has header and footer for consistency
+
+Stage Summary:
+- Session sync: NextAuth session now automatically populates Zustand store on page load/refresh, fixing the "Masuk" bug
+- Profile page: Complete profile view with user info, stats, recent orders, edit name, admin access
+- Clickable user area: Both desktop and mobile header user areas navigate to profile on click
+- API: Profile update endpoint at /api/user/profile (PUT for name update, GET for profile data)
+- Admin view: Now uses main layout with header/footer for consistent navigation

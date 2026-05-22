@@ -16,6 +16,7 @@ import AboutUs from '@/components/about-us';
 import AdminDashboard from '@/components/admin-dashboard';
 import Footer from '@/components/footer';
 import LandingPage from '@/components/landing-page';
+import ProfileView from '@/components/profile-view';
 import LoginView from '@/components/auth/login-view';
 import RegisterView from '@/components/auth/register-view';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -134,7 +135,7 @@ export default function HomePage() {
   }, [isAuthenticated, userRole, view, setView]);
 
   // Full-page standalone views (landing, login, register, admin)
-  const isStandaloneView = view === 'landing' || view === 'login' || view === 'register' || view === 'admin';
+  const isStandaloneView = view === 'landing' || view === 'login' || view === 'register';
 
   return (
     <AnimatePresence mode="wait">
@@ -158,8 +159,12 @@ export default function HomePage() {
       )}
 
       {view === 'admin' && (
-        <motion.div key="admin" {...viewTransition}>
-          <AdminDashboard />
+        <motion.div key="admin" {...viewTransition} className="min-h-screen flex flex-col bg-white">
+          <Header />
+          <main className="flex-1 pt-16">
+            <AdminDashboard />
+          </main>
+          <Footer />
         </motion.div>
       )}
 
@@ -205,6 +210,12 @@ export default function HomePage() {
               {view === 'about' && (
                 <motion.div key="about" {...shopPageTransition}>
                   <AboutUs />
+                </motion.div>
+              )}
+
+              {view === 'profile' && (
+                <motion.div key="profile" {...shopPageTransition}>
+                  <ProfileView />
                 </motion.div>
               )}
             </AnimatePresence>
