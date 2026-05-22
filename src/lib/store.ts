@@ -20,6 +20,7 @@ interface AppState {
   userName: string;
   userEmail: string;
   userRole: string;
+  sessionStatus: 'loading' | 'authenticated' | 'unauthenticated';
 
   // Actions
   setView: (view: AppView) => void;
@@ -40,6 +41,7 @@ interface AppState {
   setPromoDialogConfirmed: (confirmed: boolean) => void;
   setAuth: (data: { name: string; email: string; role: string }) => void;
   clearAuth: () => void;
+  setSessionStatus: (status: 'loading' | 'authenticated' | 'unauthenticated') => void;
 }
 
 function generateId(): string {
@@ -76,6 +78,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   userName: '',
   userEmail: '',
   userRole: '',
+  sessionStatus: 'loading',
 
   setView: (view) => set({ view }),
   selectProduct: (product) => set({ selectedProduct: product, view: product ? 'product' : 'home' }),
@@ -84,8 +87,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   setActivePromoDialog: (dialog) => set({ activePromoDialog: dialog }),
   setB2g1PromoClaimed: (claimed) => set({ b2g1PromoClaimed: claimed }),
   setPromoDialogConfirmed: (confirmed) => set({ promoDialogConfirmed: confirmed }),
-  setAuth: (data) => set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role }),
-  clearAuth: () => set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '' }),
+  setAuth: (data) => set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role, sessionStatus: 'authenticated' }),
+  clearAuth: () => set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '', sessionStatus: 'unauthenticated' }),
+  setSessionStatus: (status) => set({ sessionStatus: status }),
 
   addToCart: (product, quantity = 1) => {
     const { cart } = get();

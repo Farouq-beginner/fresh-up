@@ -122,8 +122,10 @@ export default function HomePage() {
   const setView = useAppStore((s) => s.setView);
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const userRole = useAppStore((s) => s.userRole);
+  const sessionStatus = useAppStore((s) => s.sessionStatus);
 
   // Auto-redirect: if user is logged in and on landing/login/register, go to home
+  // This is a backup - the main redirect is in useSessionSync
   useEffect(() => {
     if (isAuthenticated && (view === 'landing' || view === 'login' || view === 'register')) {
       if (userRole === 'ADMIN') {
@@ -133,6 +135,24 @@ export default function HomePage() {
       }
     }
   }, [isAuthenticated, userRole, view, setView]);
+
+  // While session is loading, show a loading screen to prevent flashing landing page
+  if (sessionStatus === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-orange-50">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center gap-4"
+        >
+          <div className="w-12 h-12 border-4 border-green-200 border-t-green-600 rounded-full animate-spin" />
+          <span className="text-green-600 font-bold text-lg">
+            <span className="text-green-600">Fresh</span><span className="text-orange-500">Up</span>
+          </span>
+        </motion.div>
+      </div>
+    );
+  }
 
   // Full-page standalone views (landing, login, register, admin)
   const isStandaloneView = view === 'landing' || view === 'login' || view === 'register';

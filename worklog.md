@@ -108,3 +108,33 @@ Stage Summary:
 - Clickable user area: Both desktop and mobile header user areas navigate to profile on click
 - API: Profile update endpoint at /api/user/profile (PUT for name update, GET for profile data)
 - Admin view: Now uses main layout with header/footer for consistent navigation
+
+---
+Task ID: 5
+Agent: main
+Task: Fix user being redirected back to login/landing after already logging in
+
+Work Log:
+- Diagnosed root cause: Zustand store resets on page refresh (view='landing', isAuthenticated=false), causing authenticated users to see landing page again before session sync runs
+- The session sync (useSessionSync) runs in useEffect which is asynchronous, so there's a race condition where the landing page renders before session is checked
+- Added `sessionStatus` field to Zustand store with values: 'loading' | 'authenticated' | 'unauthenticated'
+- Updated `setAuth()` to also set sessionStatus='authenticated'
+- Updated `clearAuth()` to also set sessionStatus='unauthenticated'  
+- Added `setSessionStatus()` action to store
+- Store initial state: sessionStatus='loading' (so app knows session hasn't been checked yet)
+- Updated useSessionSync hook:
+  - Sets sessionStatus='loading' while NextAuth session is being fetched
+  - On authenticated: calls setAuth() (which sets sessionStatus='authenticated') and redirects from landing/login/register to home/admin
+  - On unauthenticated: calls clearAuth() (which sets sessionStatus='unauthenticated')
+- Updated page.tsx:
+  - While sessionStatus==='loading', shows a loading spinner (green spinner with FreshUp logo) instead of the landing page
+  - This prevents authenticated users from ever seeing the landing/login page after refresh
+  - Once session is resolved, the normal view routing takes over
+  - The auto-redirect effect is kept as backup
+
+Stage Summary:
+- Authenticated users will NEVER see the landing page again on refresh
+- Loading spinner shown briefly while NextAuth session is being verified (~1-2 seconds)
+- After session is confirmed, user is automatically redirected to home (or admin for admins)
+- Header shows user name immediately after login (no "Masuk" button flash)
+- Logout properly resets sessionStatus to 'unauthenticated'
