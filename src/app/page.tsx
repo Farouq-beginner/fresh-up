@@ -124,17 +124,25 @@ export default function HomePage() {
   const userRole = useAppStore((s) => s.userRole);
   const sessionStatus = useAppStore((s) => s.sessionStatus);
 
-  // Auto-redirect: if user is logged in and on landing/login/register, go to home
-  // This is a backup - the main redirect is in useSessionSync
+  // CONSOLIDATED view redirect logic
+  // All view changes based on auth state happen here, NOT in useSessionSync
   useEffect(() => {
-    if (isAuthenticated && (view === 'landing' || view === 'login' || view === 'register')) {
-      if (userRole === 'ADMIN') {
-        setView('admin');
-      } else {
-        setView('home');
+    if (isAuthenticated) {
+      // Authenticated user should never be on landing/login/register
+      if (view === 'landing' || view === 'login' || view === 'register') {
+        if (userRole === 'ADMIN') {
+          setView('admin');
+        } else {
+          setView('home');
+        }
+      }
+    } else if (sessionStatus === 'unauthenticated') {
+      // Unauthenticated user should only be on public views
+      if (view !== 'landing' && view !== 'login' && view !== 'register') {
+        setView('landing');
       }
     }
-  }, [isAuthenticated, userRole, view, setView]);
+  }, [isAuthenticated, userRole, view, setView, sessionStatus]);
 
   // While session is loading, show a loading screen to prevent flashing landing page
   if (sessionStatus === 'loading') {

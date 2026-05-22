@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { SessionProvider } from 'next-auth/react';
 import { useSessionSync } from '@/hooks/use-session-sync';
 import { useAppStore } from '@/lib/store';
@@ -8,8 +8,9 @@ import { useAppStore } from '@/lib/store';
 function SessionSyncWrapper({ children }: { children: React.ReactNode }) {
   const initFromStorage = useAppStore((s) => s.initFromStorage);
 
-  // Initialize auth from localStorage on first mount (instant, no flash)
-  useEffect(() => {
+  // Initialize auth from localStorage synchronously before browser paint
+  // This prevents the loading spinner flash on page load
+  useLayoutEffect(() => {
     initFromStorage();
   }, [initFromStorage]);
 

@@ -21,6 +21,7 @@ interface AppState {
   userEmail: string;
   userRole: string;
   sessionStatus: 'loading' | 'authenticated' | 'unauthenticated';
+  authSetAt: number; // Timestamp when auth was last set (for grace period)
 
   // Actions
   setView: (view: AppView) => void;
@@ -121,6 +122,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   userEmail: '',
   userRole: '',
   sessionStatus: 'loading',
+  authSetAt: 0,
 
   setView: (view) => set({ view }),
   selectProduct: (product) => set({ selectedProduct: product, view: product ? 'product' : 'home' }),
@@ -131,11 +133,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   setPromoDialogConfirmed: (confirmed) => set({ promoDialogConfirmed: confirmed }),
   setAuth: (data) => {
     saveAuthToStorage({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role });
-    set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role, sessionStatus: 'authenticated' });
+    set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role, sessionStatus: 'authenticated', authSetAt: Date.now() });
   },
   clearAuth: () => {
     clearAuthStorage();
-    set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '', sessionStatus: 'unauthenticated' });
+    set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '', sessionStatus: 'unauthenticated', authSetAt: 0 });
   },
   setSessionStatus: (status) => set({ sessionStatus: status }),
 
@@ -149,10 +151,13 @@ export const useAppStore = create<AppState>((set, get) => ({
         userEmail: stored.userEmail,
         userRole: stored.userRole,
         sessionStatus: 'authenticated', // Trust localStorage immediately, no loading flash
+        authSetAt: Date.now(), // Set timestamp for grace period
         view: stored.userRole === 'ADMIN' ? 'admin' : 'home', // Go directly to the right view
       });
     } else {
-      set({ sessionStatus: 'loading' }); // No stored auth, need to check NextAuth
+      // No stored auth — user has never logged in or explicitly logged out
+      // Set to unauthenticated immediately so landing page shows without loading flash
+      set({ sessionStatus: 'unauthenticated' });
     }
 
     // Also init sessionId
