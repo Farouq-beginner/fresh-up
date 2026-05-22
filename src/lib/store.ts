@@ -15,6 +15,12 @@ interface AppState {
   b2g1PromoClaimed: boolean;
   promoDialogConfirmed: boolean;
 
+  // Auth state (synced from NextAuth for immediate UI updates)
+  isAuthenticated: boolean;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+
   // Actions
   setView: (view: AppView) => void;
   selectProduct: (product: Product | null) => void;
@@ -32,6 +38,8 @@ interface AppState {
   setActivePromoDialog: (dialog: PromoDialogType) => void;
   setB2g1PromoClaimed: (claimed: boolean) => void;
   setPromoDialogConfirmed: (confirmed: boolean) => void;
+  setAuth: (data: { name: string; email: string; role: string }) => void;
+  clearAuth: () => void;
 }
 
 function generateId(): string {
@@ -64,6 +72,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   activePromoDialog: null,
   b2g1PromoClaimed: false,
   promoDialogConfirmed: false,
+  isAuthenticated: false,
+  userName: '',
+  userEmail: '',
+  userRole: '',
 
   setView: (view) => set({ view }),
   selectProduct: (product) => set({ selectedProduct: product, view: product ? 'product' : 'home' }),
@@ -72,6 +84,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   setActivePromoDialog: (dialog) => set({ activePromoDialog: dialog }),
   setB2g1PromoClaimed: (claimed) => set({ b2g1PromoClaimed: claimed }),
   setPromoDialogConfirmed: (confirmed) => set({ promoDialogConfirmed: confirmed }),
+  setAuth: (data) => set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role }),
+  clearAuth: () => set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '' }),
 
   addToCart: (product, quantity = 1) => {
     const { cart } = get();

@@ -21,7 +21,6 @@ import RegisterView from '@/components/auth/register-view';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, ArrowUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
 
 function WhatsAppButton() {
   const [showTooltip, setShowTooltip] = useState(false);
@@ -120,19 +119,19 @@ const shopPageTransition = {
 export default function HomePage() {
   const view = useAppStore((s) => s.view);
   const setView = useAppStore((s) => s.setView);
-  const { data: session } = useSession();
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const userRole = useAppStore((s) => s.userRole);
 
   // Auto-redirect: if user is logged in and on landing/login/register, go to home
   useEffect(() => {
-    if (session && (view === 'landing' || view === 'login' || view === 'register')) {
-      const role = (session.user as { role?: string })?.role;
-      if (role === 'ADMIN') {
+    if (isAuthenticated && (view === 'landing' || view === 'login' || view === 'register')) {
+      if (userRole === 'ADMIN') {
         setView('admin');
       } else {
         setView('home');
       }
     }
-  }, [session, view, setView]);
+  }, [isAuthenticated, userRole, view, setView]);
 
   // Full-page standalone views (landing, login, register, admin)
   const isStandaloneView = view === 'landing' || view === 'login' || view === 'register' || view === 'admin';

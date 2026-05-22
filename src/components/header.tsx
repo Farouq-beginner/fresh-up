@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { ShoppingBag, Menu, Home, ShoppingBagIcon, Tag, ClipboardList, LogOut, User, Shield } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -24,11 +24,16 @@ const navLinks = [
 ];
 
 export default function Header() {
-  const { setView, setCartOpen, selectProduct } = useAppStore();
+  const { setView, setCartOpen, selectProduct, clearAuth } = useAppStore();
   const cartCount = useAppStore((s) => s.cart.reduce((c, i) => c + i.quantity, 0));
   const view = useAppStore((s) => s.view);
-  const { data: session } = useSession();
-  const isAdmin = (session?.user as { role?: string })?.role === 'ADMIN';
+  // Use Zustand auth state for immediate UI updates
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const userName = useAppStore((s) => s.userName);
+  const userEmail = useAppStore((s) => s.userEmail);
+  const userRole = useAppStore((s) => s.userRole);
+  const isAdmin = userRole === 'ADMIN';
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
@@ -56,12 +61,10 @@ export default function Header() {
       attempts++;
 
       if (sectionId === 'home-carousel' || sectionId === 'top') {
-        // For Beranda, just scroll to top
         window.scrollTo({ top: 0, behavior: 'smooth' });
         clearInterval(scrollPollRef.current!);
         scrollPollRef.current = null;
         pendingScrollRef.current = null;
-        // Release nav lock after scroll
         setTimeout(() => { navInProgressRef.current = false; }, 600);
         return;
       }
@@ -75,10 +78,8 @@ export default function Header() {
         clearInterval(scrollPollRef.current!);
         scrollPollRef.current = null;
         pendingScrollRef.current = null;
-        // Release nav lock after scroll
         setTimeout(() => { navInProgressRef.current = false; }, 600);
       } else if (attempts >= maxAttempts) {
-        // Fallback: scroll to top if element not found
         window.scrollTo({ top: 0, behavior: 'smooth' });
         clearInterval(scrollPollRef.current!);
         scrollPollRef.current = null;
@@ -93,7 +94,6 @@ export default function Header() {
   useEffect(() => {
     if (view === 'home' && pendingScrollRef.current) {
       const section = pendingScrollRef.current;
-      // Small delay to let React render the DOM
       setTimeout(() => pollAndScroll(section), 50);
     }
   }, [view, pollAndScroll]);
@@ -149,14 +149,12 @@ export default function Header() {
     };
   }, [view]);
 
-  // Dedicated logo click handler
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
     navInProgressRef.current = true;
     setActiveSection('top');
     pendingScrollRef.current = null;
 
-    // Clear any existing polling
     if (scrollPollRef.current) {
       clearInterval(scrollPollRef.current);
       scrollPollRef.current = null;
@@ -169,7 +167,6 @@ export default function Header() {
       selectProduct(null);
       setView('home');
       pendingScrollRef.current = 'home-carousel';
-      // The useEffect watching view will pick up pendingScrollRef and pollAndScroll
     }
   };
 
@@ -177,14 +174,12 @@ export default function Header() {
     setMobileMenuOpen(false);
     navInProgressRef.current = true;
 
-    // Clear any existing polling
     if (scrollPollRef.current) {
       clearInterval(scrollPollRef.current);
       scrollPollRef.current = null;
     }
 
     if (section === '') {
-      // Pesanan
       setActiveSection('top');
       pendingScrollRef.current = null;
       setView('orders');
@@ -193,7 +188,6 @@ export default function Header() {
       return;
     }
 
-    // Set active section immediately for visual feedback
     if (section === 'home-carousel') {
       setActiveSection('top');
     } else {
@@ -201,15 +195,19 @@ export default function Header() {
     }
 
     if (view !== 'home') {
-      // Need to switch to home first, then scroll after sections render
       selectProduct(null);
       setView('home');
       pendingScrollRef.current = section;
-      // The useEffect watching view will pick up pendingScrollRef and pollAndScroll
     } else {
-      // Already on home, scroll immediately
       pollAndScroll(section);
     }
+  };
+
+  const handleLogout = () => {
+    signOut({ redirect: false });
+    clearAuth();
+    setMobileMenuOpen(false);
+    setView('landing');
   };
 
   return (
@@ -267,7 +265,6 @@ export default function Header() {
                       : 'text-gray-500 hover:text-green-600 hover:bg-white/60'
                   }`}
                 >
-                  {/* Glass background for active state */}
                   {active && (
                     <motion.div
                       layoutId="activeNavPill"
@@ -280,7 +277,6 @@ export default function Header() {
                       transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     />
                   )}
-                  {/* Active dot indicator */}
                   {active && (
                     <motion.div
                       layoutId="activeNavDot"
@@ -307,7 +303,7 @@ export default function Header() {
           {/* Cart + Auth + Mobile Menu */}
           <div className="flex items-center gap-2">
             {/* Auth - Desktop */}
-            {session?.user ? (
+            {isAuthenticated ? (
               <div className="hidden md:flex items-center gap-2">
                 {isAdmin && (
                   <Button
@@ -322,12 +318,12 @@ export default function Header() {
                 )}
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-xl border border-green-100">
                   <User className="h-4 w-4 text-green-600" />
-                  <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{session.user.name}</span>
+                  <span className="text-sm font-semibold text-green-700 max-w-[100px] truncate">{userName}</span>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => { signOut({ redirect: false }); setView('landing'); }}
+                  onClick={handleLogout}
                   className="hover:bg-red-50 rounded-xl h-9 w-9"
                   title="Keluar"
                 >
@@ -403,15 +399,15 @@ export default function Header() {
                 </div>
                 <div className="flex flex-col gap-1 p-4">
                   {/* Auth section in mobile */}
-                  {session?.user ? (
+                  {isAuthenticated ? (
                     <div className="mb-4 p-3 bg-green-50 rounded-xl border border-green-100">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
                           <User className="h-4 w-4 text-green-700" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-green-700 truncate">{session.user.name}</p>
-                          <p className="text-xs text-green-600 truncate">{session.user.email}</p>
+                          <p className="text-sm font-bold text-green-700 truncate">{userName}</p>
+                          <p className="text-xs text-green-600 truncate">{userEmail}</p>
                         </div>
                       </div>
                       <div className="flex gap-2">
@@ -429,7 +425,7 @@ export default function Header() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => { signOut({ redirect: false }); setMobileMenuOpen(false); setView('landing'); }}
+                          onClick={handleLogout}
                           className="flex-1 text-red-600 border-red-200 hover:bg-red-50 text-xs h-8"
                         >
                           <LogOut className="h-3 w-3 mr-1" />
@@ -469,7 +465,6 @@ export default function Header() {
                             : 'text-gray-700 hover:text-green-600 hover:bg-green-50/80'
                         }`}
                       >
-                        {/* Glass active indicator for mobile */}
                         {isActive && (
                           <motion.div
                             layoutId="mobileActiveNav"

@@ -27,7 +27,7 @@ const itemVariants = {
 };
 
 export default function LoginView() {
-  const { setView } = useAppStore();
+  const { setView, setAuth } = useAppStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,8 +53,14 @@ export default function LoginView() {
       if (result?.ok) {
         // Force session refresh so useSession picks it up
         const session = await getSession();
+        const role = (session?.user as { role?: string })?.role || 'USER';
+        const name = session?.user?.name || '';
+        const emailVal = session?.user?.email || '';
 
-        if ((session?.user as { role?: string })?.role === 'ADMIN') {
+        // Set auth state in Zustand for immediate UI update
+        setAuth({ name, email: emailVal, role });
+
+        if (role === 'ADMIN') {
           toast.success('Selamat datang, Admin!');
           setView('admin');
         } else {

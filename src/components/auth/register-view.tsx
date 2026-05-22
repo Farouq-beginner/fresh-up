@@ -27,7 +27,7 @@ const itemVariants = {
 };
 
 export default function RegisterView() {
-  const { setView } = useAppStore();
+  const { setView, setAuth } = useAppStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -84,7 +84,14 @@ export default function RegisterView() {
 
       if (result?.ok) {
         // Force session refresh so useSession picks it up
-        await getSession();
+        const session = await getSession();
+        const role = (session?.user as { role?: string })?.role || 'USER';
+        const sessName = session?.user?.name || name.trim();
+        const sessEmail = session?.user?.email || email.trim();
+
+        // Set auth state in Zustand for immediate UI update
+        setAuth({ name: sessName, email: sessEmail, role });
+
         toast.success('Akun berhasil dibuat! 🎉');
         setView('home');
       } else {
