@@ -219,13 +219,6 @@ export default function LandingPage() {
               Masuk Akun
             </Button>
           </motion.div>
-
-          {/* Scroll indicator - CSS animation */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
-            <div className="w-6 h-10 rounded-full border-2 border-gray-300 flex items-start justify-center p-1.5">
-              <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-scroll-dot" />
-            </div>
-          </div>
         </div>
       </section>
 
