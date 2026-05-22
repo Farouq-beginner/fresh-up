@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAppStore } from '@/lib/store';
 import { toast } from 'sonner';
-import { Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 
 const containerVariants = {
@@ -51,11 +51,10 @@ export default function LoginView() {
       });
 
       if (result?.ok) {
-        // Fetch session to get user role
-        const sessionRes = await fetch('/api/auth/session');
-        const session = await sessionRes.json();
+        // Force session refresh so useSession picks it up
+        const session = await getSession();
 
-        if (session?.user?.role === 'ADMIN') {
+        if ((session?.user as { role?: string })?.role === 'ADMIN') {
           toast.success('Selamat datang, Admin!');
           setView('admin');
         } else {
@@ -77,6 +76,15 @@ export default function LoginView() {
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-8">
       {/* Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-orange-50" />
+
+      {/* Back button */}
+      <button
+        onClick={() => setView('landing')}
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-gray-500 hover:text-green-600 transition-colors font-medium text-sm"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Kembali
+      </button>
 
       {/* Decorative Floating Elements - CSS animations */}
       <div className="absolute top-20 left-10 w-72 h-72 bg-green-200/30 rounded-full blur-3xl animate-blob-1" />

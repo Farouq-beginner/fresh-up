@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAppStore } from '@/lib/store';
 import { toast } from 'sonner';
-import { Mail, Lock, User, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, Loader2, ArrowRight, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 
 const containerVariants = {
@@ -83,6 +83,8 @@ export default function RegisterView() {
       });
 
       if (result?.ok) {
+        // Force session refresh so useSession picks it up
+        await getSession();
         toast.success('Akun berhasil dibuat! 🎉');
         setView('home');
       } else {
@@ -100,6 +102,15 @@ export default function RegisterView() {
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-8">
       {/* Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-green-50" />
+
+      {/* Back button */}
+      <button
+        onClick={() => setView('landing')}
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-gray-500 hover:text-orange-600 transition-colors font-medium text-sm"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Kembali
+      </button>
 
       {/* Decorative Floating Elements - CSS animations */}
       <div className="absolute top-16 right-16 w-80 h-80 bg-orange-200/30 rounded-full blur-3xl animate-blob-2" />
