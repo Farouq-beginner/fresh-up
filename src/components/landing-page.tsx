@@ -112,8 +112,6 @@ const testimonials = [
   },
 ];
 
-const floatingEmojis = ['🍊', '🍓', '🥭', '🍋', '🥝', '🍇'];
-
 // Stagger animation for lists (one-time, not continuous)
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -144,23 +142,16 @@ export default function LandingPage() {
         {/* CSS-based gradient shift instead of Framer Motion animate */}
         <div className="absolute inset-0 animate-gradient-shift" />
 
-        {/* Floating fruit emojis - CSS animations instead of Framer Motion */}
-        {floatingEmojis.map((emoji, i) => (
-          <div
-            key={i}
-            className={`absolute text-3xl sm:text-4xl md:text-5xl select-none pointer-events-none ${
-              i % 2 === 0 ? 'animate-float-emoji' : 'animate-float-emoji-alt'
-            }`}
-            style={{
-              left: `${10 + i * 15}%`,
-              top: `${15 + (i % 3) * 25}%`,
-              animationDelay: `${i * 0.4}s`,
-              animationDuration: `${3 + i * 0.5}s`,
-            }}
-          >
-            {emoji}
-          </div>
-        ))}
+        {/* Floating fruit emojis - positioned in corners only, not overlapping content */}
+        <div className="absolute top-[8%] left-[5%] text-4xl sm:text-5xl md:text-6xl select-none pointer-events-none opacity-60 animate-float-emoji">
+          🍊
+        </div>
+        <div className="absolute top-[10%] right-[5%] text-4xl sm:text-5xl md:text-6xl select-none pointer-events-none opacity-60 animate-float-emoji-alt" style={{ animationDelay: '0.5s' }}>
+          🍓
+        </div>
+        <div className="absolute bottom-[15%] left-[8%] text-3xl sm:text-4xl md:text-5xl select-none pointer-events-none opacity-50 animate-float-emoji" style={{ animationDelay: '1s', animationDuration: '4s' }}>
+          🥭
+        </div>
 
         {/* Hero Content */}
         <div className="relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto">
@@ -213,7 +204,7 @@ export default function LandingPage() {
             <Button
               size="lg"
               className="bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-6 text-base rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300 group"
-              onClick={() => setView('home')}
+              onClick={() => setView('login')}
             >
               <ShoppingBag className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
               Mulai Belanja
@@ -315,7 +306,7 @@ export default function LandingPage() {
                       <Button
                         size="sm"
                         className="bg-green-500 hover:bg-green-600 text-white rounded-lg shadow-sm shadow-green-500/20 group-hover:shadow-green-500/40 transition-all"
-                        onClick={() => setView('home')}
+                        onClick={() => setView('login')}
                       >
                         <ShoppingBag className="w-4 h-4 mr-1" />
                         Beli
@@ -382,7 +373,6 @@ export default function LandingPage() {
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10 text-6xl">🍊</div>
           <div className="absolute bottom-10 right-10 text-6xl">🍓</div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-8xl">🥭</div>
         </div>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
@@ -533,7 +523,7 @@ export default function LandingPage() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold px-10 py-6 text-base rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300 group"
-                onClick={() => setView('home')}
+                onClick={() => setView('login')}
               >
                 <ShoppingBag className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
                 Mulai Belanja Sekarang
