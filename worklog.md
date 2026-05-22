@@ -69,3 +69,24 @@ Stage Summary:
 - NextAuth JWT token is refreshed after profile save via update() call
 - Account info card now shows actual name, email, and join date from database
 - Robust error handling with retry logic ensures save works even with intermittent session issues
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Hide promo code until user claims it (jangan tampilkan kode jika belum di klaim)
+
+Work Log:
+- Updated promo-section.tsx to hide promo codes by default
+- Added claimedIds state (Set<string>) to track which promos have been claimed
+- Added handleClaimCode function that adds promo to claimed set and shows success toast
+- Before claim: Shows "🔒 Klaim Kode Promo" button with Lock icon (desktop) or "🔒 Klaim" button (mobile)
+- After claim: Shows the actual code with copy button and "💡 Salin kode dan gunakan saat checkout" hint
+- Hint text changes: "🔒 Klik Klaim Kode Promo untuk mendapatkan kode" → "💡 Salin kode dan gunakan saat checkout"
+- Added AnimatePresence for smooth transition between claimed/unclaimed states
+- Added Lock import from lucide-react
+
+Stage Summary:
+- Promo codes are now hidden until user clicks "Klaim Kode Promo"
+- After claiming, the code is revealed with a smooth animation
+- User can then copy the code with the copy button
+- Both mobile and desktop views updated
