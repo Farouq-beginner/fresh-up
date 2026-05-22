@@ -6,13 +6,13 @@ import { useAppStore } from '@/lib/store';
 
 /**
  * Syncs the NextAuth session to the Zustand store.
- * This ensures that on page refresh or initial load,
- * the auth state (isAuthenticated, userName, etc.) is
- * populated from the active NextAuth session.
  *
- * Also handles automatic view redirect:
- * - If authenticated and on landing/login/register → redirect to home/admin
- * - Sets sessionStatus so the app knows when session is resolved
+ * Flow:
+ * 1. On mount, `initFromStorage()` loads auth from localStorage (instant, no loading flash)
+ * 2. NextAuth session check runs asynchronously
+ *    - If authenticated: validate/update store with session data
+ *    - If unauthenticated: clear the stored auth (session expired / invalid)
+ *    - This acts as a verification step for the localStorage data
  */
 export function useSessionSync() {
   const { data: session, status } = useSession();
@@ -25,8 +25,8 @@ export function useSessionSync() {
 
   useEffect(() => {
     if (status === 'loading') {
-      // Session is still being fetched - keep loading state
-      setSessionStatus('loading');
+      // Session is still being fetched - don't touch anything yet
+      // If we have localStorage data, the user already sees the correct UI
       return;
     }
 
@@ -35,9 +35,8 @@ export function useSessionSync() {
       const name = session.user.name || '';
       const email = session.user.email || '';
 
-      if (!isAuthenticated) {
-        setAuth({ name, email, role });
-      }
+      // Always update auth with latest session data (in case name changed etc.)
+      setAuth({ name, email, role });
 
       // Auto-redirect: if authenticated user is on landing/login/register, go to home/admin
       if (view === 'landing' || view === 'login' || view === 'register') {
@@ -48,10 +47,16 @@ export function useSessionSync() {
         }
       }
     } else if (status === 'unauthenticated') {
+      // NextAuth says no session - clear any stale localStorage data
       if (isAuthenticated) {
         clearAuth();
       } else {
         setSessionStatus('unauthenticated');
+      }
+
+      // If on protected views, redirect to landing
+      if (view !== 'landing' && view !== 'login' && view !== 'register') {
+        setView('landing');
       }
     }
   }, [session, status, isAuthenticated, view, setAuth, clearAuth, setSessionStatus, setView]);

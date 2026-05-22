@@ -42,6 +42,7 @@ interface AppState {
   setAuth: (data: { name: string; email: string; role: string }) => void;
   clearAuth: () => void;
   setSessionStatus: (status: 'loading' | 'authenticated' | 'unauthenticated') => void;
+  initFromStorage: () => void;
 }
 
 function generateId(): string {
@@ -62,6 +63,47 @@ function getSessionId(): string {
     return sessionId;
   } catch {
     return generateId();
+  }
+}
+
+// Keys for localStorage persistence
+const AUTH_STORAGE_KEY = 'freshup-auth';
+
+interface AuthStorageData {
+  isAuthenticated: boolean;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+}
+
+function saveAuthToStorage(data: AuthStorageData) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadAuthFromStorage(): AuthStorageData | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (raw) {
+      return JSON.parse(raw) as AuthStorageData;
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return null;
+}
+
+function clearAuthStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    // Ignore
   }
 }
 
@@ -87,9 +129,36 @@ export const useAppStore = create<AppState>((set, get) => ({
   setActivePromoDialog: (dialog) => set({ activePromoDialog: dialog }),
   setB2g1PromoClaimed: (claimed) => set({ b2g1PromoClaimed: claimed }),
   setPromoDialogConfirmed: (confirmed) => set({ promoDialogConfirmed: confirmed }),
-  setAuth: (data) => set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role, sessionStatus: 'authenticated' }),
-  clearAuth: () => set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '', sessionStatus: 'unauthenticated' }),
+  setAuth: (data) => {
+    saveAuthToStorage({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role });
+    set({ isAuthenticated: true, userName: data.name, userEmail: data.email, userRole: data.role, sessionStatus: 'authenticated' });
+  },
+  clearAuth: () => {
+    clearAuthStorage();
+    set({ isAuthenticated: false, userName: '', userEmail: '', userRole: '', sessionStatus: 'unauthenticated' });
+  },
   setSessionStatus: (status) => set({ sessionStatus: status }),
+
+  // Initialize auth state from localStorage (called once on mount)
+  initFromStorage: () => {
+    const stored = loadAuthFromStorage();
+    if (stored && stored.isAuthenticated) {
+      set({
+        isAuthenticated: true,
+        userName: stored.userName,
+        userEmail: stored.userEmail,
+        userRole: stored.userRole,
+        sessionStatus: 'authenticated', // Trust localStorage immediately, no loading flash
+        view: stored.userRole === 'ADMIN' ? 'admin' : 'home', // Go directly to the right view
+      });
+    } else {
+      set({ sessionStatus: 'loading' }); // No stored auth, need to check NextAuth
+    }
+
+    // Also init sessionId
+    const sid = getSessionId();
+    if (sid) set({ sessionId: sid });
+  },
 
   addToCart: (product, quantity = 1) => {
     const { cart } = get();
@@ -113,7 +182,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { cart } = get();
     const item = cart.find((i) => i.productId === productId);
     if (item?.isFreeItem) {
-      set({ 
+      set({
         cart: cart.filter((i) => i.productId !== productId),
         b2g1PromoClaimed: false,
       });
@@ -179,7 +248,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   removeFreeItem: (productId) => {
-    set({ 
+    set({
       cart: get().cart.filter((item) => !(item.productId === productId && item.isFreeItem)),
       b2g1PromoClaimed: false,
     });

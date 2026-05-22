@@ -138,3 +138,36 @@ Stage Summary:
 - After session is confirmed, user is automatically redirected to home (or admin for admins)
 - Header shows user name immediately after login (no "Masuk" button flash)
 - Logout properly resets sessionStatus to 'unauthenticated'
+
+---
+Task ID: 6
+Agent: main
+Task: Fix user having to re-enter credentials after already logging in - auth state not persisting
+
+Work Log:
+- Diagnosed root cause: Zustand store resets on every page refresh, losing all auth state. Session sync from NextAuth is asynchronous (~1-2 seconds), causing users to see landing/login page before session is verified.
+- Previous fix (loading spinner while session loads) still had issues because NextAuth session check can be slow and unreliable.
+- New approach: **Persist auth state to localStorage** for instant hydration, then validate against NextAuth.
+- Updated `/src/lib/store.ts`:
+  - Added `saveAuthToStorage()` / `loadAuthFromStorage()` / `clearAuthStorage()` helper functions
+  - `setAuth()` now also saves to localStorage
+  - `clearAuth()` now also clears localStorage
+  - Added `initFromStorage()` action that loads auth from localStorage on mount:
+    - If valid auth data found → instantly set `sessionStatus='authenticated'` and correct view (home/admin)
+    - If no auth data → set `sessionStatus='loading'` and wait for NextAuth
+  - Also initializes sessionId in `initFromStorage()`
+- Updated `/src/hooks/use-session-sync.ts`:
+  - When `status==='loading'`: don't touch anything (localStorage data is already showing correct UI)
+  - When `status==='authenticated'`: update auth with latest session data (validates localStorage)
+  - When `status==='unauthenticated'`: clear stale localStorage data and redirect to landing
+  - This acts as a verification step for localStorage data
+- Updated `/src/components/auth-provider.tsx`:
+  - Calls `initFromStorage()` in useEffect on first mount
+  - Then `useSessionSync()` runs to validate against NextAuth
+
+Stage Summary:
+- Auth state now persists across page refreshes via localStorage
+- Users see their dashboard/home instantly on refresh (no loading spinner, no landing page flash)
+- NextAuth session check runs in background to validate the stored auth
+- If NextAuth says unauthenticated, localStorage data is cleared and user redirected to landing
+- Complete flow: Login → auth saved to Zustand + localStorage → refresh → initFromStorage() restores auth instantly → NextAuth validates in background
