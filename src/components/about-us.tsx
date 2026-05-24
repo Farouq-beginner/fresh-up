@@ -7,7 +7,7 @@ import { useAppStore } from '@/lib/store';
 
 const teamMembers = [
   {
-    name: 'Ahmad Rizky',
+    name: 'Farouq Gusmo Abdilah 25051204337',
     role: 'Founder & CEO',
     emoji: '👨‍💼',
     color: 'from-green-400 to-emerald-500',
@@ -18,7 +18,7 @@ const teamMembers = [
     description: 'Visioner di balik FreshUp yang berkomitmen menghadirkan minuman sehat untuk semua.',
   },
   {
-    name: 'Siti Nurhaliza',
+    name: 'Bagas',
     role: 'Head of Product',
     emoji: '👩‍🔬',
     color: 'from-orange-400 to-amber-500',
@@ -104,7 +104,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   },
 };
 
@@ -201,9 +201,9 @@ export default function AboutUs() {
                   berhak mendapatkan minuman yang tidak hanya segar dan nikmat, tetapi juga sehat.
                 </p>
                 <p>
-                  Bermula dari proyek kampus di <span className="font-bold text-gray-800">Universitas Negeri Surabaya, Kampus Ketintang</span>, 
-                  lima mahasiswa dengan visi yang sama bergabung untuk mewujudkan impian ini. 
-                  Dengan semangat muda dan pengetahuan yang kami miliki, kami merancang FreshUp 
+                  Bermula dari proyek kampus di <span className="font-bold text-gray-800">Universitas Negeri Surabaya, Kampus Ketintang</span>,
+                  lima mahasiswa dengan visi yang sama bergabung untuk mewujudkan impian ini.
+                  Dengan semangat muda dan pengetahuan yang kami miliki, kami merancang FreshUp
                   sebagai minuman buah 100% asli, rendah gula, dan tanpa pengawet.
                 </p>
                 <p>

@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 
 const SEED_PRODUCTS = [
   {
+    id: '1',
     name: 'Orange Fresh',
     slug: 'orange-fresh',
     description:
@@ -20,6 +21,7 @@ const SEED_PRODUCTS = [
     volume: '250ml',
   },
   {
+    id: '2',
     name: 'Strawberry Blast',
     slug: 'strawberry-blast',
     description:
@@ -37,6 +39,7 @@ const SEED_PRODUCTS = [
     volume: '250ml',
   },
   {
+    id: '3',
     name: 'Mango Boost',
     slug: 'mango-boost',
     description:
@@ -75,6 +78,68 @@ export async function GET() {
     console.error('Error fetching products:', error)
     return NextResponse.json(
       { error: 'Failed to fetch products' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json()
+    const {
+      name,
+      slug,
+      description,
+      price,
+      image,
+      flavor,
+      color,
+      colorFrom,
+      colorTo,
+      badge,
+      stock,
+      volume,
+    } = body
+
+    if (!name || !slug || !price || !flavor) {
+      return NextResponse.json(
+        { error: 'Nama, Slug, Harga, dan Rasa wajib diisi' },
+        { status: 400 }
+      )
+    }
+
+    const existing = await db.product.findUnique({ where: { slug } })
+    if (existing) {
+      return NextResponse.json(
+        { error: 'Slug sudah digunakan oleh produk lain' },
+        { status: 400 }
+      )
+    }
+
+    const product = await db.product.create({
+      data: {
+        name,
+        slug,
+        description: description || '',
+        price: Number(price),
+        image: image || '/products/orange-fresh.png',
+        flavor,
+        color: color || '#FF8C00',
+        colorFrom: colorFrom || '#FF9A3C',
+        colorTo: colorTo || '#FFD93D',
+        badge: badge || null,
+        stock: stock !== undefined ? Number(stock) : 100,
+        volume: volume || '250ml',
+        rating: 4.8,
+        reviews: 0,
+      },
+    })
+
+    return NextResponse.json(product, { status: 201 })
+  } catch (error) {
+    console.error('Error creating product:', error)
+    return NextResponse.json(
+      { error: 'Gagal membuat produk baru' },
       { status: 500 }
     )
   }

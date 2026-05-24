@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 
 const SEED_PRODUCTS = [
   {
+    id: '1',
     name: 'Orange Fresh',
     slug: 'orange-fresh',
     description:
@@ -20,6 +21,7 @@ const SEED_PRODUCTS = [
     volume: '250ml',
   },
   {
+    id: '2',
     name: 'Strawberry Blast',
     slug: 'strawberry-blast',
     description:
@@ -37,6 +39,7 @@ const SEED_PRODUCTS = [
     volume: '250ml',
   },
   {
+    id: '3',
     name: 'Mango Boost',
     slug: 'mango-boost',
     description:
@@ -57,13 +60,14 @@ const SEED_PRODUCTS = [
 
 export async function POST() {
   try {
-    const results = []
+    const results: any[] = []
+
+    // Delete existing products to reset IDs cleanly
+    await db.product.deleteMany({})
 
     for (const product of SEED_PRODUCTS) {
-      const result = await db.product.upsert({
-        where: { slug: product.slug },
-        update: product,
-        create: product,
+      const result = await db.product.create({
+        data: product,
       })
       results.push(result)
     }

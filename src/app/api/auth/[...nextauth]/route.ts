@@ -42,7 +42,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user, trigger }) {
       if (user) {
-        token.role = (user as { role: string }).role;
+        token.role = (user as any).role;
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;

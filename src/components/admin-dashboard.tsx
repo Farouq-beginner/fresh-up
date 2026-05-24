@@ -1,7 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -194,30 +203,49 @@ const EMPTY_PROMO_FORM = {
 };
 
 /* ------------------------------------------------------------------ */
+/*  Default product form                                               */
+/* ------------------------------------------------------------------ */
+
+const EMPTY_PRODUCT_FORM = {
+  name: '',
+  slug: '',
+  description: '',
+  price: 15000,
+  flavor: '',
+  volume: '250ml',
+  stock: 100,
+  image: '/products/orange-fresh.png',
+  color: '#FF8C00',
+  colorFrom: '#FF9A3C',
+  colorTo: '#FFD93D',
+  badge: '',
+};
+
+/* ------------------------------------------------------------------ */
 /*  Animation variants                                                 */
 /* ------------------------------------------------------------------ */
 
-const tabContentVariants = {
+const tabContentVariants: Variants = {
   hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } },
   exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: (i: number) => ({
     opacity: 1,
     scale: 1,
-    transition: { delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   }),
 };
 
-const rowVariants = {
+const rowVariants: Variants = {
   hidden: { opacity: 0, x: -10 },
   visible: (i: number) => ({
     opacity: 1,
     x: 0,
-    transition: { delay: i * 0.04, duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: i * 0.04, duration: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   }),
 };
 
@@ -225,8 +253,15 @@ const rowVariants = {
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-export default function AdminDashboard() {
+export default function AdminDashboard(): any {
+  console.log("=== AdminDashboard rendering! ===");
   const setView = useAppStore((s) => s.setView);
+
+  /* ---- mount status ---- */
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   /* ---- navigation ---- */
   const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
@@ -252,6 +287,17 @@ export default function AdminDashboard() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingPromo, setDeletingPromo] = useState<PromoItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  /* ---- product form ---- */
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [productForm, setProductForm] = useState(EMPTY_PRODUCT_FORM);
+  const [savingProduct, setSavingProduct] = useState(false);
+
+  /* ---- product delete dialog ---- */
+  const [productDeleteDialogOpen, setProductDeleteDialogOpen] = useState(false);
+  const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
+  const [deletingProductLoading, setDeletingProductLoading] = useState(false);
 
   /* ---- order status ---- */
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
@@ -457,6 +503,164 @@ export default function AdminDashboard() {
   };
 
   /* ================================================================ */
+  /*  Product CRUD                                                     */
+  /* ================================================================ */
+
+  const applyPreset = (presetType: 'jeruk' | 'stroberi' | 'mangga') => {
+    if (presetType === 'jeruk') {
+      setProductForm({
+        name: 'Orange Fresh',
+        slug: 'orange-fresh',
+        description: 'Nikmati kesegaran jeruk asli dalam setiap tegukan! Orange Fresh dibuat dari 100% sari buah jeruk pilihan, rendah gula, dan tanpa pengawet. Sumber vitamin C alami untuk menjaga daya tahan tubuh Anda sepanjang hari.',
+        price: 15000,
+        flavor: 'Jeruk',
+        volume: '250ml',
+        stock: 100,
+        image: '/products/orange-fresh.png',
+        color: '#FF8C00',
+        colorFrom: '#FF9A3C',
+        colorTo: '#FFD93D',
+        badge: 'Best Seller',
+      });
+    } else if (presetType === 'stroberi') {
+      setProductForm({
+        name: 'Strawberry Blast',
+        slug: 'strawberry-blast',
+        description: 'Ledakan rasa stroberi segar yang memanjakan lidah! Strawberry Blast menghadirkan 100% sari buah stroberi asli dengan kemanisan alami. Rendah gula dan kaya antioksidan, sempurna untuk gaya hidup sehat Anda.',
+        price: 15000,
+        flavor: 'Stroberi',
+        volume: '250ml',
+        stock: 100,
+        image: '/products/strawberry-blast.png',
+        color: '#E91E63',
+        colorFrom: '#FF4D6D',
+        colorTo: '#FF8FA3',
+        badge: 'Popular',
+      });
+    } else if (presetType === 'mangga') {
+      setProductForm({
+        name: 'Mango Boost',
+        slug: 'mango-boost',
+        description: 'Dorongan energi tropis dari mangga pilihan! Mango Boost dibuat dari 100% sari buah mangga asli yang kaya akan vitamin A dan C. Rendah gula, tanpa pengawet, dan menyegarkan dalam setiap tegukan.',
+        price: 15000,
+        flavor: 'Mangga',
+        volume: '250ml',
+        stock: 100,
+        image: '/products/mango-boost.png',
+        color: '#FFC107',
+        colorFrom: '#F59E0B',
+        colorTo: '#FCD34D',
+        badge: 'New',
+      });
+    }
+  };
+
+  const openAddProduct = () => {
+    setEditingProduct(null);
+    setProductForm(EMPTY_PRODUCT_FORM);
+    setProductFormOpen(true);
+  };
+
+  const openEditProduct = (product: ProductItem) => {
+    setEditingProduct(product);
+    setProductForm({
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      price: product.price,
+      flavor: product.flavor,
+      volume: product.volume,
+      stock: product.stock,
+      image: product.image,
+      color: product.color,
+      colorFrom: product.colorFrom,
+      colorTo: product.colorTo,
+      badge: product.badge || '',
+    });
+    setProductFormOpen(true);
+  };
+
+  const handleSaveProduct = async () => {
+    if (!productForm.name.trim() || !productForm.slug.trim() || !productForm.price || !productForm.flavor.trim()) {
+      toast.error('Nama, Slug, Harga, dan Rasa wajib diisi');
+      return;
+    }
+
+    setSavingProduct(true);
+    try {
+      const payload = {
+        name: productForm.name.trim(),
+        slug: productForm.slug.trim().toLowerCase(),
+        description: productForm.description.trim(),
+        price: Number(productForm.price),
+        image: productForm.image,
+        flavor: productForm.flavor.trim(),
+        color: productForm.color,
+        colorFrom: productForm.colorFrom,
+        colorTo: productForm.colorTo,
+        badge: productForm.badge.trim() || null,
+        stock: Number(productForm.stock),
+        volume: productForm.volume,
+      };
+
+      if (editingProduct) {
+        const res = await fetch(`/api/products/${editingProduct.slug}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Gagal mengupdate produk');
+        }
+        toast.success('Produk berhasil diupdate! ✨');
+      } else {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Gagal membuat produk');
+        }
+        toast.success('Produk baru berhasil dibuat! 🍹');
+      }
+
+      setProductFormOpen(false);
+      fetchProducts();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Terjadi kesalahan');
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const openDeleteProductDialog = (product: ProductItem) => {
+    setDeletingProduct(product);
+    setProductDeleteDialogOpen(true);
+  };
+
+  const handleDeleteProduct = async () => {
+    if (!deletingProduct) return;
+    setDeletingProductLoading(true);
+    try {
+      const res = await fetch(`/api/products/${deletingProduct.slug}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error();
+      toast.success('Produk berhasil dihapus');
+      setProductDeleteDialogOpen(false);
+      setDeletingProduct(null);
+      fetchProducts();
+    } catch {
+      toast.error('Gagal menghapus produk');
+    } finally {
+      setDeletingProductLoading(false);
+    }
+  };
+
+  /* ================================================================ */
   /*  Order status update                                              */
   /* ================================================================ */
 
@@ -573,66 +777,134 @@ export default function AdminDashboard() {
   /* ================================================================ */
   /*  Dashboard Tab                                                    */
   /* ================================================================ */
+  
+  const getChartData = () => {
+    const dailySales: Record<string, number> = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      dailySales[dateStr] = 0;
+    }
+    
+    orders.forEach((o) => {
+      if (o.status === 'delivered') {
+        const dateStr = new Date(o.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        if (dailySales[dateStr] !== undefined) {
+          dailySales[dateStr] += o.total;
+        }
+      }
+    });
 
-  const DashboardTab = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
-        <p className="text-gray-500 text-sm mt-1">Ringkasan data toko FreshUp</p>
-      </div>
+    return Object.entries(dailySales).map(([date, amount]) => ({
+      date,
+      amount,
+    }));
+  };
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Produk" value={totalProducts} icon={Package} color="bg-green-500" delay={0} />
-        <StatCard title="Total Promo" value={totalPromos} icon={Tag} color="bg-orange-500" delay={1} />
-        <StatCard title="Total Pesanan" value={totalOrders} icon={ShoppingBag} color="bg-blue-500" delay={2} />
-        <StatCard title="Pendapatan" value={formatRupiah(totalRevenue)} icon={DollarSign} color="bg-purple-500" delay={3} />
-      </div>
+  const DashboardTab = () => {
+    const chartData = getChartData();
 
-      {/* Recent Orders */}
-      <Card className="border-0 shadow-md">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-green-600" />
-            Pesanan Terbaru
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loadingOrders ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-green-500" />
-            </div>
-          ) : orders.length === 0 ? (
-            <p className="text-gray-400 text-center py-8">Belum ada pesanan</p>
-          ) : (
-            <div className="space-y-3 max-h-96 overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin' }}>
-              {orders.slice(0, 10).map((order, i) => (
-                <motion.div
-                  key={order.id}
-                  custom={i}
-                  variants={rowVariants}
-                  initial="hidden"
-                  animate="visible"
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-green-50/50 transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800 truncate">{order.customerName}</p>
-                    <p className="text-xs text-gray-500">{formatDateTime(order.createdAt)}</p>
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
+          <p className="text-gray-500 text-sm mt-1">Ringkasan data toko FreshUp</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard title="Total Produk" value={totalProducts} icon={Package} color="bg-green-500" delay={0} />
+          <StatCard title="Total Promo" value={totalPromos} icon={Tag} color="bg-orange-500" delay={1} />
+          <StatCard title="Total Pesanan" value={totalOrders} icon={ShoppingBag} color="bg-blue-500" delay={2} />
+          <StatCard title="Pendapatan" value={formatRupiah(totalRevenue)} icon={DollarSign} color="bg-purple-500" delay={3} />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Sales Chart (2/3 width on desktop) */}
+          <Card className="lg:col-span-2 border-0 shadow-md">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-green-600" />
+                Tren Penjualan (7 Hari Terakhir)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <div className="h-72 w-full">
+                {isMounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#22c55e" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#22c55e" stopOpacity={0.00}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                      <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => `Rp ${val / 1000}k`} />
+                      <Tooltip
+                        formatter={(val: number) => [formatRupiah(val), 'Pendapatan']}
+                        labelStyle={{ fontWeight: 'bold', color: '#1e293b' }}
+                        contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                      />
+                      <Area type="monotone" dataKey="amount" stroke="#22c55e" strokeWidth={2.5} fillOpacity={1} fill="url(#salesGradient)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-green-500" />
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-sm font-bold text-gray-700">{formatRupiah(order.total)}</span>
-                    <Badge className={`${statusColorMap[order.status] || ''} text-xs border`}>
-                      {statusLabelMap[order.status] || order.status}
-                    </Badge>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* Active Promos Summary */}
-      <Card className="border-0 shadow-md">
+          {/* Recent Orders (1/3 width on desktop) */}
+          <Card className="border-0 shadow-md">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <ShoppingBag className="h-5 w-5 text-blue-600" />
+                Pesanan Terbaru
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loadingOrders ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-green-500" />
+                </div>
+              ) : orders.length === 0 ? (
+                <p className="text-gray-400 text-center py-8">Belum ada pesanan</p>
+              ) : (
+                <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin' }}>
+                  {orders.slice(0, 5).map((order, i) => (
+                    <motion.div
+                      key={order.id}
+                      custom={i}
+                      variants={rowVariants}
+                      initial="hidden"
+                      animate="visible"
+                      className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-green-50/50 transition-colors"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-gray-800 truncate">{order.customerName}</p>
+                        <p className="text-[10px] text-gray-500">{formatDateTime(order.createdAt)}</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-bold text-gray-700">{formatRupiah(order.total)}</span>
+                        <Badge className={`${statusColorMap[order.status] || ''} text-[10px] scale-90 border px-1.5 py-0`}>
+                          {statusLabelMap[order.status] || order.status}
+                        </Badge>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Active Promos Summary */}
+        <Card className="border-0 shadow-md">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-orange-500" />
@@ -684,6 +956,8 @@ export default function AdminDashboard() {
       </Card>
     </div>
   );
+};
+
 
   /* ================================================================ */
   /*  Kelola Promo Tab                                                 */
@@ -763,7 +1037,9 @@ export default function AdminDashboard() {
                       <td className="px-5 py-4 text-sm font-semibold text-gray-700">
                         {promo.type === 'percent' ? `${promo.discount}%` : promo.type === 'fixed' ? formatRupiah(promo.discount) : 'B2G1'}
                       </td>
-                      <td className="px-5 py-4 text-sm text-gray-600">{formatRupiah(promo.minPurchase)}</td>
+                      <td className="px-5 py-4 text-sm text-gray-600">
+                        {promo.type === 'b2g1' ? `${promo.minPurchase} botol` : formatRupiah(promo.minPurchase)}
+                      </td>
                       <td className="px-5 py-4 text-center text-sm text-gray-600">
                         {promo.usedCount}{promo.maxUses > 0 ? `/${promo.maxUses}` : ''}
                       </td>
@@ -829,7 +1105,7 @@ export default function AdminDashboard() {
                         <span className="text-xs font-semibold text-gray-600">
                           {promo.type === 'percent' ? `${promo.discount}%` : promo.type === 'fixed' ? formatRupiah(promo.discount) : 'B2G1'}
                         </span>
-                        <span className="text-xs text-gray-400">Min: {formatRupiah(promo.minPurchase)}</span>
+                        <span className="text-xs text-gray-400">Min: {promo.type === 'b2g1' ? `${promo.minPurchase} botol` : formatRupiah(promo.minPurchase)}</span>
                       </div>
                       <div className="flex items-center gap-2 mt-3">
                         <Button variant="outline" size="sm" className="h-7 text-xs flex-1" onClick={() => openEditPromo(promo)}>
@@ -1031,14 +1307,23 @@ export default function AdminDashboard() {
   );
 
   /* ================================================================ */
-  /*  Produk Tab (Read-only)                                           */
+  /*  Kelola Produk Tab (CRUD)                                         */
   /* ================================================================ */
 
   const ProductsTab = () => (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900">Produk</h2>
-        <p className="text-gray-500 text-sm mt-1">Katalog produk FreshUp (hanya lihat)</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Kelola Produk</h2>
+          <p className="text-gray-500 text-sm mt-1">Tambah, edit, dan kelola katalog produk toko</p>
+        </div>
+        <Button
+          onClick={openAddProduct}
+          className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg shadow-green-200/50"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Tambah Produk
+        </Button>
       </div>
 
       {loadingProducts ? (
@@ -1050,57 +1335,144 @@ export default function AdminDashboard() {
           <CardContent className="py-16 text-center">
             <Package className="h-12 w-12 mx-auto text-gray-300 mb-4" />
             <p className="text-gray-500 font-semibold">Belum ada produk</p>
+            <p className="text-gray-400 text-sm mt-1">Klik &ldquo;Tambah Produk&rdquo; untuk membuat produk baru</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {products.map((product, i) => (
-            <motion.div
-              key={product.id}
-              custom={i}
-              variants={cardVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              <Card className="border-0 shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                <div
-                  className="h-32 flex items-center justify-center relative"
-                  style={{
-                    background: `linear-gradient(135deg, ${product.colorFrom}, ${product.colorTo})`,
-                  }}
-                >
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="h-24 w-24 object-contain drop-shadow-lg relative z-10"
-                  />
-                  {product.badge && (
-                    <Badge className="absolute top-3 right-3 bg-white/90 text-gray-800 text-xs border-0 shadow-sm">
-                      {product.badge}
-                    </Badge>
-                  )}
-                </div>
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h4 className="font-bold text-gray-800">{product.name}</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">{product.flavor} &bull; {product.volume}</p>
+        <>
+          {/* Desktop: Table */}
+          <div className="hidden md:block">
+            <Card className="border-0 shadow-md overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-100">
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Produk</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Slug</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Rasa</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Volume</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Harga</th>
+                      <th className="text-center px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Stok</th>
+                      <th className="text-center px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Rating</th>
+                      <th className="text-center px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products.map((product, i) => (
+                      <motion.tr
+                        key={product.id}
+                        custom={i}
+                        variants={rowVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="border-b border-gray-50 hover:bg-green-50/30 transition-colors"
+                      >
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden shrink-0 border bg-white"
+                              style={{
+                                background: `linear-gradient(135deg, ${product.colorFrom}22, ${product.colorTo}33)`,
+                              }}
+                            >
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                className="h-8 w-8 object-contain drop-shadow"
+                              />
+                            </div>
+                            <div>
+                              <p className="font-semibold text-gray-800 text-sm">{product.name}</p>
+                              {product.badge && (
+                                <Badge className="bg-green-55 text-green-700 border-green-200 text-[10px] scale-90 -ml-1">
+                                  {product.badge}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-xs font-mono text-gray-600">{product.slug}</td>
+                        <td className="px-5 py-4 text-sm text-gray-600">{product.flavor}</td>
+                        <td className="px-5 py-4 text-sm text-gray-600">{product.volume}</td>
+                        <td className="px-5 py-4 text-sm font-semibold text-green-700">
+                          {formatRupiah(product.price)}
+                        </td>
+                        <td className="px-5 py-4 text-center text-sm text-gray-600">
+                          <span className={product.stock < 10 ? 'text-red-500 font-bold' : ''}>
+                            {product.stock}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-center text-sm text-gray-600">
+                          ★ {product.rating} <span className="text-gray-400 text-xs">({product.reviews})</span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center justify-center gap-1">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-blue-50" onClick={() => openEditProduct(product)} title="Edit">
+                              <Pencil className="h-3.5 w-3.5 text-blue-600" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-red-50" onClick={() => openDeleteProductDialog(product)} title="Hapus">
+                              <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                            </Button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+
+          {/* Mobile: Card list */}
+          <div className="md:hidden space-y-3">
+            {products.map((product, i) => (
+              <motion.div
+                key={product.id}
+                custom={i}
+                variants={cardVariants}
+                initial="hidden"
+                animate="visible"
+              >
+                <Card className="border-0 shadow-md">
+                  <CardContent className="p-4 flex gap-3">
+                    <div
+                      className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 border bg-white"
+                      style={{
+                        background: `linear-gradient(135deg, ${product.colorFrom}22, ${product.colorTo}33)`,
+                      }}
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="h-12 w-12 object-contain drop-shadow"
+                      />
                     </div>
-                    <span className="text-sm font-bold text-green-700">{formatRupiah(product.price)}</span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">{product.description}</p>
-                  <div className="flex items-center gap-3 mt-3">
-                    <div className="flex items-center gap-1 text-xs">
-                      <span className="text-yellow-500">★</span>
-                      <span className="font-medium text-gray-700">{product.rating}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h4 className="font-bold text-gray-800 text-sm truncate">{product.name}</h4>
+                          <p className="text-xs text-gray-400 mt-0.5">{product.flavor} &bull; {product.volume}</p>
+                        </div>
+                        <span className="text-sm font-bold text-green-700">{formatRupiah(product.price)}</span>
+                      </div>
+                      <div className="flex items-center justify-between mt-3">
+                        <span className="text-xs text-gray-500">Stok: {product.stock}</span>
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={() => openEditProduct(product)}>
+                            <Pencil className="h-3 w-3 mr-1" /> Edit
+                          </Button>
+                          <Button variant="outline" size="sm" className="h-7 text-xs px-2 text-red-600 hover:bg-red-50 border-red-200" onClick={() => openDeleteProductDialog(product)}>
+                            <Trash2 className="h-3 w-3 mr-1" /> Hapus
+                          </Button>
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-xs text-gray-400">Stok: {product.stock}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
@@ -1363,7 +1735,9 @@ export default function AdminDashboard() {
             {/* Min Purchase & Max Uses */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="promo-min" className="text-xs font-semibold text-gray-700">Min. Belanja (Rp)</Label>
+                <Label htmlFor="promo-min" className="text-xs font-semibold text-gray-700">
+                  {promoForm.type === 'b2g1' ? 'Minimal Pembelian (Botol)' : 'Minimal Belanja (Rp)'}
+                </Label>
                 <Input
                   id="promo-min"
                   type="number"
@@ -1503,6 +1877,9 @@ export default function AdminDashboard() {
       {/* ============================================================ */}
       {/*  Delete Confirmation Dialog                                  */}
       {/* ============================================================ */}
+      {/* ============================================================ */}
+      {/*  Delete Confirmation Dialog                                  */}
+      {/* ============================================================ */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -1538,6 +1915,328 @@ export default function AdminDashboard() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ============================================================ */}
+      {/*  Product Form Dialog                                         */}
+      {/* ============================================================ */}
+      <Dialog open={productFormOpen} onOpenChange={setProductFormOpen}>
+        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {editingProduct ? (
+                <>
+                  <Pencil className="h-5 w-5 text-blue-500" />
+                  Edit Produk
+                </>
+              ) : (
+                <>
+                  <Plus className="h-5 w-5 text-green-500" />
+                  Tambah Produk Baru
+                </>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              {editingProduct ? 'Ubah detail produk di bawah ini' : 'Isi form berikut atau pilih preset cepat untuk membuat produk baru'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 mt-2">
+            {/* Quick Presets */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-gray-700">Preset Cepat (Rasa FreshUp)</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="bg-orange-50 hover:bg-orange-100 border-orange-200 text-orange-700 font-semibold text-xs"
+                  onClick={() => applyPreset('jeruk')}
+                >
+                  🍊 Orange Fresh
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 font-semibold text-xs"
+                  onClick={() => applyPreset('stroberi')}
+                >
+                  🍓 Strawberry Blast
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="bg-yellow-50 hover:bg-yellow-100 border-yellow-200 text-yellow-700 font-semibold text-xs"
+                  onClick={() => applyPreset('mangga')}
+                >
+                  🥭 Mango Boost
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Name & Slug */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-name" className="text-xs font-semibold text-gray-700">Nama Produk *</Label>
+                <Input
+                  id="prod-name"
+                  placeholder="Orange Fresh"
+                  value={productForm.name}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                    setProductForm({ ...productForm, name, slug });
+                  }}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-slug" className="text-xs font-semibold text-gray-700">Slug *</Label>
+                <Input
+                  id="prod-slug"
+                  placeholder="orange-fresh"
+                  value={productForm.slug}
+                  onChange={(e) => setProductForm({ ...productForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '') })}
+                  className="h-9 text-sm font-mono"
+                />
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1.5">
+              <Label htmlFor="prod-desc" className="text-xs font-semibold text-gray-700">Deskripsi</Label>
+              <Textarea
+                id="prod-desc"
+                placeholder="Deskripsi produk..."
+                value={productForm.description}
+                onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
+                rows={2}
+                className="text-sm resize-none"
+              />
+            </div>
+
+            {/* Price, Stock, Volume */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-price" className="text-xs font-semibold text-gray-700">Harga (Rp) *</Label>
+                <Input
+                  id="prod-price"
+                  type="number"
+                  min={0}
+                  value={productForm.price}
+                  onChange={(e) => setProductForm({ ...productForm, price: Number(e.target.value) })}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-stock" className="text-xs font-semibold text-gray-700">Stok *</Label>
+                <Input
+                  id="prod-stock"
+                  type="number"
+                  min={0}
+                  value={productForm.stock}
+                  onChange={(e) => setProductForm({ ...productForm, stock: Number(e.target.value) })}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-volume" className="text-xs font-semibold text-gray-700">Volume *</Label>
+                <Select value={productForm.volume} onValueChange={(val) => setProductForm({ ...productForm, volume: val })}>
+                  <SelectTrigger className="h-9 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="250ml">250ml</SelectItem>
+                    <SelectItem value="330ml">330ml</SelectItem>
+                    <SelectItem value="500ml">500ml</SelectItem>
+                    <SelectItem value="1L">1L</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Flavor, Image, Badge */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-flavor" className="text-xs font-semibold text-gray-700">Rasa *</Label>
+                <Input
+                  id="prod-flavor"
+                  placeholder="Jeruk"
+                  value={productForm.flavor}
+                  onChange={(e) => setProductForm({ ...productForm, flavor: e.target.value })}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-image" className="text-xs font-semibold text-gray-700">Path Gambar *</Label>
+                <Input
+                  id="prod-image"
+                  placeholder="/products/orange-fresh.png"
+                  value={productForm.image}
+                  onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
+                  className="h-9 text-sm font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-badge" className="text-xs font-semibold text-gray-700">Badge</Label>
+                <Input
+                  id="prod-badge"
+                  placeholder="Best Seller"
+                  value={productForm.badge}
+                  onChange={(e) => setProductForm({ ...productForm, badge: e.target.value })}
+                  className="h-9 text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Colors */}
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold text-gray-700">Tema Warna Tampilan</Label>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="prod-color" className="text-[10px] text-gray-500 font-medium">Warna Utama</Label>
+                  <div className="flex gap-1.5 items-center">
+                    <Input
+                      id="prod-color"
+                      type="color"
+                      value={productForm.color}
+                      onChange={(e) => setProductForm({ ...productForm, color: e.target.value })}
+                      className="w-9 h-8 p-1 cursor-pointer shrink-0 border"
+                    />
+                    <Input
+                      type="text"
+                      value={productForm.color}
+                      onChange={(e) => setProductForm({ ...productForm, color: e.target.value })}
+                      className="h-8 text-xs font-mono px-1.5"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="prod-colorFrom" className="text-[10px] text-gray-500 font-medium">Gradasi Dari</Label>
+                  <div className="flex gap-1.5 items-center">
+                    <Input
+                      id="prod-colorFrom"
+                      type="color"
+                      value={productForm.colorFrom}
+                      onChange={(e) => setProductForm({ ...productForm, colorFrom: e.target.value })}
+                      className="w-9 h-8 p-1 cursor-pointer shrink-0 border"
+                    />
+                    <Input
+                      type="text"
+                      value={productForm.colorFrom}
+                      onChange={(e) => setProductForm({ ...productForm, colorFrom: e.target.value })}
+                      className="h-8 text-xs font-mono px-1.5"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="prod-colorTo" className="text-[10px] text-gray-500 font-medium">Gradasi Ke</Label>
+                  <div className="flex gap-1.5 items-center">
+                    <Input
+                      id="prod-colorTo"
+                      type="color"
+                      value={productForm.colorTo}
+                      onChange={(e) => setProductForm({ ...productForm, colorTo: e.target.value })}
+                      className="w-9 h-8 p-1 cursor-pointer shrink-0 border"
+                    />
+                    <Input
+                      type="text"
+                      value={productForm.colorTo}
+                      onChange={(e) => setProductForm({ ...productForm, colorTo: e.target.value })}
+                      className="h-8 text-xs font-mono px-1.5"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 rounded-lg border bg-gray-50 flex items-center justify-between mt-2">
+                <span className="text-[11px] text-gray-500">Live Preview Gradasi:</span>
+                <div
+                  className="px-3 py-1 rounded text-white font-bold text-xs shadow-sm"
+                  style={{
+                    background: `linear-gradient(135deg, ${productForm.colorFrom}, ${productForm.colorTo})`,
+                    boxShadow: `0 2px 6px 0 ${productForm.color}44`,
+                  }}
+                >
+                  {productForm.name || 'Preview'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Separator className="my-2" />
+
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="outline" onClick={() => setProductFormOpen(false)} disabled={savingProduct}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleSaveProduct}
+              disabled={savingProduct}
+              className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
+            >
+              {savingProduct ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Menyimpan...
+                </>
+              ) : editingProduct ? (
+                <>
+                  <Check className="h-4 w-4 mr-2" />
+                  Simpan Perubahan
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Tambah Produk
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ============================================================ */}
+      {/*  Product Delete Confirmation Dialog                           */}
+      {/* ============================================================ */}
+      <Dialog open={productDeleteDialogOpen} onOpenChange={setProductDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <Trash2 className="h-5 w-5" />
+              Hapus Produk
+            </DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus produk &ldquo;{deletingProduct?.name}&rdquo;? Tindakan ini akan menghapus produk secara permanen dari database.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center justify-end gap-3 mt-4">
+            <Button variant="outline" onClick={() => setProductDeleteDialogOpen(false)} disabled={deletingProductLoading}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteProduct}
+              disabled={deletingProductLoading}
+            >
+              {deletingProductLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Menghapus...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Hapus
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+

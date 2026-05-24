@@ -219,7 +219,7 @@ export default function CartDrawer() {
                     <Gift className="h-3 w-3" />
                     Gratis 1 ({freeItems.map(f => f.product.name).join(', ')})
                   </span>
-                  <span className="text-green-600 font-medium">-Rp {freeItemDiscount.toLocaleString('id-ID')}</span>
+                  <span className="text-green-600 font-medium">Gratis</span>
                 </motion.div>
               )}
               <div className="flex justify-between text-sm">
@@ -234,7 +234,7 @@ export default function CartDrawer() {
               <Separator />
               <div className="flex justify-between font-black text-xl">
                 <span>Total</span>
-                <span className="text-green-700">Rp {(total - freeItemDiscount + shipping).toLocaleString('id-ID')}</span>
+                <span className="text-green-700">Rp {(total + shipping).toLocaleString('id-ID')}</span>
               </div>
             </div>
 

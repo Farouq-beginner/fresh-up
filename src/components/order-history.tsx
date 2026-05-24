@@ -192,20 +192,20 @@ export default function OrderHistory() {
                               className="w-10 h-14 rounded-lg overflow-hidden shrink-0 flex items-center justify-center"
                               style={{
                                 background: `linear-gradient(135deg, ${
-                                  (item as Record<string, unknown>).product
-                                    ? ((item as Record<string, unknown>).product as Record<string, string>).colorFrom + '33'
+                                  item.product
+                                    ? item.product.colorFrom + '33'
                                     : '#ffffff'
                                 }, ${
-                                  (item as Record<string, unknown>).product
-                                    ? ((item as Record<string, unknown>).product as Record<string, string>).colorTo + '44'
+                                  item.product
+                                    ? item.product.colorTo + '44'
                                     : '#eeeeee'
                                 })`,
                               }}
                             >
-                              {(item as Record<string, unknown>).product ? (
+                              {item.product ? (
                                 <Image
-                                  src={((item as Record<string, unknown>).product as Record<string, string>).image as string}
-                                  alt={((item as Record<string, unknown>).product as Record<string, string>).name as string}
+                                  src={item.product.image}
+                                  alt={item.product.name}
                                   width={20}
                                   height={34}
                                   className="object-contain"
@@ -216,8 +216,8 @@ export default function OrderHistory() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">
-                                {(item as Record<string, unknown>).product
-                                  ? ((item as Record<string, unknown>).product as Record<string, string>).name
+                                {item.product
+                                  ? item.product.name
                                   : `Produk #${item.productId}`}
                               </p>
                               <p className="text-xs text-gray-500">x{item.quantity}</p>

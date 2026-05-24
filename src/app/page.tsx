@@ -106,7 +106,7 @@ const viewTransition = {
   initial: { opacity: 0 },
   animate: { opacity: 1 },
   exit: { opacity: 0 },
-  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
 };
 
 // Slide + fade for inner shop views
@@ -114,7 +114,7 @@ const shopPageTransition = {
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
-  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
 };
 
 export default function HomePage() {
@@ -163,7 +163,7 @@ export default function HomePage() {
   }
 
   // Full-page standalone views (landing, login, register, admin)
-  const isStandaloneView = view === 'landing' || view === 'login' || view === 'register';
+  const isStandaloneView = view === 'landing' || view === 'login' || view === 'register' || view === 'admin';
 
   return (
     <AnimatePresence mode="wait">
@@ -187,12 +187,8 @@ export default function HomePage() {
       )}
 
       {view === 'admin' && (
-        <motion.div key="admin" {...viewTransition} className="min-h-screen flex flex-col bg-white">
-          <Header />
-          <main className="flex-1 pt-16">
-            <AdminDashboard />
-          </main>
-          <Footer />
+        <motion.div key="admin" {...viewTransition} className="min-h-screen bg-white">
+          <AdminDashboard />
         </motion.div>
       )}
 

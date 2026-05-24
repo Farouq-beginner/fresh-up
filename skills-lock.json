@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "e-commerce": {
+      "source": "miles990/claude-software-skills",
+      "sourceType": "github",
+      "skillPath": "domain-applications/e-commerce/SKILL.md",
+      "computedHash": "beb41e87fa1ebdaf2e1399af37d435c2aed0bf551e71b954e32c7d098221e6e8"
+    },
+    "e-commerce-retail": {
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github",
+      "skillPath": "skills/08-by-industry/e-commerce-retail/SKILL.md",
+      "computedHash": "30f664bb02feaf1c87d0d98485f4093c231a1530a5098cd5c05062a3d273c201"
+    }
+  }
+}

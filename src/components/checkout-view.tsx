@@ -26,6 +26,9 @@ const PROMO_CODES: Record<string, { discount: number; type: 'percent' | 'fixed' 
   'FRESHUP-FLASH': { discount: 15, type: 'percent', label: 'Flash Sale 15%', dialogType: 'flash' },
 };
 
+const formatRupiah = (n: number) =>
+  new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
+
 export default function CheckoutView() {
   const { cart, getCartTotal, clearCart, setView, selectProduct, sessionId, removeFreeItem, setActivePromoDialog, activePromoDialog, promoDialogConfirmed, setPromoDialogConfirmed } = useAppStore();
   const [loading, setLoading] = useState(false);
@@ -35,6 +38,7 @@ export default function CheckoutView() {
   const [appliedPromo, setAppliedPromo] = useState<{ code: string; discount: number; type: string; label: string } | null>(null);
   const [pendingPromo, setPendingPromo] = useState<{ code: string; discount: number; type: string; label: string } | null>(null);
   const prevDialogRef = useRef<PromoDialogType>(null);
+  const [dbPromos, setDbPromos] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     customerName: '',
     customerEmail: '',
@@ -45,6 +49,18 @@ export default function CheckoutView() {
     paymentMethod: 'cod',
   });
 
+  // Fetch promos from database on mount
+  useEffect(() => {
+    fetch('/api/promos')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setDbPromos(data);
+        }
+      })
+      .catch((err) => console.error('Error fetching promos:', err));
+  }, []);
+
   const subtotal = getCartTotal();
   const shipping = subtotal >= 50000 ? 0 : 10000;
   const freeItems = cart.filter(item => item.isFreeItem);
@@ -54,12 +70,14 @@ export default function CheckoutView() {
   if (appliedPromo && appliedPromo.type !== 'b2g1') {
     if (appliedPromo.type === 'percent') {
       promoDiscount = Math.round(subtotal * appliedPromo.discount / 100);
+    } else if (appliedPromo.type === 'fixed') {
+      promoDiscount = appliedPromo.discount;
     }
   }
 
   const b2g1Discount = freeItemDiscount;
   const totalDiscount = promoDiscount + b2g1Discount;
-  const grandTotal = subtotal - totalDiscount + shipping;
+  const grandTotal = subtotal - promoDiscount + shipping;
 
   // Watch for dialog closing - confirm or cancel promo
   useEffect(() => {
@@ -84,19 +102,84 @@ export default function CheckoutView() {
 
   const handleApplyPromo = () => {
     const code = promoInput.trim().toUpperCase();
-    const promo = PROMO_CODES[code];
+    
+    // Find promo in db first, fall back to hardcoded
+    let promo = dbPromos.find((p) => p.code === code && p.isActive);
+    
     if (!promo) {
-      toast.error('Kode promo tidak valid!', { description: 'Pastikan kode promo yang Anda masukkan benar.' });
+      const hardcoded = PROMO_CODES[code];
+      if (hardcoded) {
+        promo = {
+          code,
+          title: hardcoded.label,
+          type: hardcoded.type,
+          discount: hardcoded.discount,
+          minPurchase: code === 'FRESHUP-B2G1' ? 2 : code === 'FRESHUP-HEMAT20' ? 6 : 0,
+          isActive: true,
+          dialogType: hardcoded.dialogType,
+        };
+      }
+    }
+
+    if (!promo) {
+      toast.error('Kode promo tidak valid atau sudah tidak aktif!', {
+        description: 'Pastikan kode promo yang Anda masukkan benar.',
+      });
       return;
     }
+
     if (appliedPromo?.code === code) {
       toast.info('Kode promo sudah digunakan!');
       return;
     }
-    setPendingPromo({ code, discount: promo.discount, type: promo.type, label: promo.label });
-    setPromoDialogConfirmed(false);
-    setPromoInput('');
-    setActivePromoDialog(promo.dialogType);
+
+    // Validate minimum purchase
+    const cartCount = cart.reduce((sum, item) => sum + (item.isFreeItem ? 0 : item.quantity), 0);
+    const cartTotal = getCartTotal();
+
+    const isBottleCount = promo.type === 'b2g1' || promo.minPurchase <= 12;
+
+    if (isBottleCount) {
+      if (cartCount < promo.minPurchase) {
+        toast.error(`Minimal pembelian ${promo.minPurchase} botol untuk promo ini!`, {
+          description: `Tambahkan ${promo.minPurchase - cartCount} botol lagi ke keranjang Anda.`,
+          duration: 4000,
+        });
+        return;
+      }
+    } else {
+      if (cartTotal < promo.minPurchase) {
+        toast.error(`Minimal belanja ${formatRupiah(promo.minPurchase)} untuk promo ini!`, {
+          description: `Tambahkan Rp ${(promo.minPurchase - cartTotal).toLocaleString('id-ID')} lagi ke keranjang Anda.`,
+          duration: 4000,
+        });
+        return;
+      }
+    }
+
+    // Check if dialog triggers (only for hardcoded diskon20/flash or b2g1)
+    if (promo.dialogType) {
+      setPendingPromo({ code, discount: promo.discount, type: promo.type, label: promo.title });
+      setPromoDialogConfirmed(false);
+      setPromoInput('');
+      setActivePromoDialog(promo.dialogType);
+    } else if (promo.type === 'b2g1') {
+      setPendingPromo({ code, discount: promo.discount, type: promo.type, label: promo.title });
+      setPromoDialogConfirmed(false);
+      setPromoInput('');
+      setActivePromoDialog('b2g1');
+    } else {
+      setAppliedPromo({
+        code: promo.code,
+        discount: promo.discount,
+        type: promo.type,
+        label: promo.title,
+      });
+      toast.success('Kode promo berhasil diterapkan! 🎉', {
+        description: `${promo.title} telah aktif.`,
+      });
+      setPromoInput('');
+    }
   };
 
   const handleRemovePromo = () => {
@@ -132,7 +215,7 @@ export default function CheckoutView() {
           total: grandTotal,
           shipping,
           promoCode: appliedPromo?.code || null,
-          promoDiscount: totalDiscount,
+          promoDiscount: promoDiscount,
         }),
       });
       const data = await res.json();
@@ -311,7 +394,7 @@ export default function CheckoutView() {
                     {b2g1Discount > 0 && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex justify-between text-sm">
                         <span className="text-green-600 font-medium flex items-center gap-1"><Gift className="h-3 w-3" />Gratis 1 (B2G1)</span>
-                        <span className="text-green-600 font-medium">-Rp {b2g1Discount.toLocaleString('id-ID')}</span>
+                        <span className="text-green-600 font-medium">Gratis</span>
                       </motion.div>
                     )}
                     {appliedPromo && promoDiscount > 0 && (

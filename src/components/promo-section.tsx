@@ -62,7 +62,7 @@ const itemVariants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1, y: 0,
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   },
 };
 
@@ -91,19 +91,50 @@ export default function PromoSection() {
   };
 
   const handleCopyCode = (code: string, promoId: string) => {
-    navigator.clipboard.writeText(code).then(() => {
-      setCopiedId(promoId);
-      toast.success('Kode promo disalin! 📋', {
-        description: `Gunakan kode "${code}" saat checkout untuk mendapatkan promo!`,
-        duration: 4000,
+    const fallbackCopy = () => {
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = code;
+        textArea.style.top = '0';
+        textArea.style.left = '0';
+        textArea.style.position = 'fixed';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+          setCopiedId(promoId);
+          toast.success('Kode promo disalin! 📋', {
+            description: `Gunakan kode "${code}" saat checkout untuk mendapatkan promo!`,
+            duration: 4000,
+          });
+          setTimeout(() => setCopiedId(null), 2000);
+        } else {
+          throw new Error('Copy failed');
+        }
+      } catch (err) {
+        toast.info(`Kode promo: ${code}`, {
+          description: 'Gunakan kode ini saat checkout!',
+          duration: 5000,
+        });
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        setCopiedId(promoId);
+        toast.success('Kode promo disalin! 📋', {
+          description: `Gunakan kode "${code}" saat checkout untuk mendapatkan promo!`,
+          duration: 4000,
+        });
+        setTimeout(() => setCopiedId(null), 2000);
+      }).catch(() => {
+        fallbackCopy();
       });
-      setTimeout(() => setCopiedId(null), 2000);
-    }).catch(() => {
-      toast.info(`Kode promo: ${code}`, {
-        description: 'Gunakan kode ini saat checkout!',
-        duration: 5000,
-      });
-    });
+    } else {
+      fallbackCopy();
+    }
   };
 
   return (

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { signOut, update } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -70,6 +70,7 @@ interface UserProfile {
 
 export default function ProfileView() {
   const { setView, selectProduct, isAuthenticated, userName, userEmail, userRole, setAuth, clearAuth, sessionId } = useAppStore();
+  const { update } = useSession();
   const isAdmin = userRole === 'ADMIN';
 
   const [editing, setEditing] = useState(false);
