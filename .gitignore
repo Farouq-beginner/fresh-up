@@ -57,4 +57,3 @@ prisma/dev.db
 prisma/migrations/
 .bun
 .turbo
-.agents/
