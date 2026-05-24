@@ -7,7 +7,7 @@ import { useAppStore } from '@/lib/store';
 
 const teamMembers = [
   {
-    name: 'Farouq Gusmo Abdilah 25051204337',
+    name: 'Farouq Gusmo Abdilah',
     role: 'Founder & CEO',
     emoji: '👨‍💼',
     color: 'from-green-400 to-emerald-500',
@@ -18,7 +18,7 @@ const teamMembers = [
     description: 'Visioner di balik FreshUp yang berkomitmen menghadirkan minuman sehat untuk semua.',
   },
   {
-    name: 'Bagas',
+    name: 'Bagas Abhisyeka Ramadaini',
     role: 'Head of Product',
     emoji: '👩‍🔬',
     color: 'from-orange-400 to-amber-500',
@@ -29,7 +29,7 @@ const teamMembers = [
     description: 'Ahli formulasi yang memastikan setiap botol FreshUp memiliki kualitas terbaik.',
   },
   {
-    name: 'Budi Santoso',
+    name: 'Dicky Sanjaya',
     role: 'Marketing Lead',
     emoji: '📊',
     color: 'from-pink-400 to-rose-500',
@@ -40,7 +40,7 @@ const teamMembers = [
     description: 'Strategis kreatif yang membawa FreshUp ke hati masyarakat Indonesia.',
   },
   {
-    name: 'Dewi Lestari',
+    name: 'Ismail',
     role: 'Head of Operations',
     emoji: '⚙️',
     color: 'from-teal-400 to-cyan-500',
@@ -51,7 +51,7 @@ const teamMembers = [
     description: 'Memastikan setiap proses produksi FreshUp berjalan lancar dan efisien.',
   },
   {
-    name: 'Fajar Nugroho',
+    name: 'Azrofa',
     role: 'R&D Specialist',
     emoji: '🔬',
     color: 'from-violet-400 to-purple-500',
